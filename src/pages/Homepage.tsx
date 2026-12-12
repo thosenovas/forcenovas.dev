@@ -267,7 +267,7 @@ function Homepage(this: FC) {
 
 	return (
 		<main class="pano-page" data-m-page="pano">
-			<title>bomberfish.ca</title>
+			<title>forcenovas.dev</title>
 			<Panorama>
 				<PanoramaTitle class="page-header home-title">
 					<a
@@ -293,9 +293,9 @@ function Homepage(this: FC) {
 					</a>
 					<h1 data-m-feather>
 						<a href="#about" title="back to the start" data-m-pan>
-							bomberfish
+							forcenovas
 							{/* (the rest of the address, set back: the name's the title) */}
-							<span class="title-tld">.ca</span>
+							<span class="title-tld">.dev</span>
 						</a>
 					</h1>
 				</PanoramaTitle>

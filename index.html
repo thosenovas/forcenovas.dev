@@ -93,4 +93,21 @@
 		</script>
 
 	</head>
+
+	<body>
+		<!-- page background: photo, a (now empty) layer where the film grain
+		     was, a fade at the end of the page, then the screen-fixed rain
+		     canvas (src/lib/weather/rain.ts goes in .page-bg-fixed). Ordinary content, not
+		     position: fixed, so Safari draws it under its toolbars; see
+		     .page-bg in src/style.css -->
+		<div class="page-bg" aria-hidden="true">
+			<div class="page-bg-photo"></div>
+			<div class="page-bg-grain"></div>
+			<div class="page-bg-end"></div>
+			<div class="page-bg-fixed"></div>
+		</div>
+		<!--ssr-body-->
+		<script type="module" src="/src/main-client.ts"></script>
+		<link rel="stylesheet" href="/typography.css" />
+	</body>
 </html>
