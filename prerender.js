@@ -269,7 +269,8 @@ async function mdxToHtml(content) {
 }
 
 const blogDir = resolve("src/blog");
-const files = await readdir(blogDir);
+// git doesn't track empty directories, so src/blog may be absent in CI
+const files = await readdir(blogDir).catch(() => []);
 const blogModules = (
 	await Promise.all(
 		files.map(async (file) => {
