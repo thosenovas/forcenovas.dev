@@ -359,7 +359,7 @@ function Homepage(this: FC) {
 									and making things easier with code and ai{" "}
                                 </p>
 								<p>
-									actually at this moment i only know js, c and python now, but actually i want
+									actually at this moment i only know js, c and python, but actually i want
 									to learn cpp or java at summer
 								</p>
 								<p>
@@ -367,7 +367,7 @@ function Homepage(this: FC) {
 									i am free to help you with this any time you want!
 								</p>
 								<p>
-									also i understand english, russian and belarussian, also want to get some
+									also i understand english, russian and belarusian, want to get some
 									japanese knowledge. have good time looking through this website!
 								</p>
 							</div>
