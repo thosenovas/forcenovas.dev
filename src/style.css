@@ -2944,22 +2944,34 @@ html.has-rail main.pano-page[data-m-strip] {
 }
 
 /* ---- the live tiles' places (what i'm up to) ----
-   start mode: last.fm and fediverse above, X and github below, staggered */
+   start mode: last.fm and fediverse above, steam and github below, staggered.
+   The grid is the usual seven columns cut in half, so that the row below
+   can be split evenly: steam and github are three and a half columns each,
+   the same width. Above, last.fm keeps its four whole columns and the
+   fediverse its three, exactly as before (eight half columns are four,
+   six are three, gaps and all). */
 @media (min-width: 37.5rem) and (min-height: 36rem) {
+	.pano .live-stack {
+		grid-template-columns: repeat(
+			14,
+			calc(var(--u) / 2 - var(--g) / 2)
+		);
+	}
+
 	.pano .live-stack > .lastfm-card {
-		grid-area: 1 / 1 / span 2 / span 4;
+		grid-area: 1 / 1 / span 2 / span 8;
 	}
 
 	.pano .live-stack > .mastodon-card {
-		grid-area: 1 / 5 / span 2 / span 3;
+		grid-area: 1 / 9 / span 2 / span 6;
 	}
 
-	.pano .live-stack > .twitter-card {
-		grid-area: 3 / 1 / span 2 / span 3;
+	.pano .live-stack > .steam-card {
+		grid-area: 3 / 1 / span 2 / span 7;
 	}
 
 	.pano .live-stack > .github-card {
-		grid-area: 3 / 4 / span 2 / span 4;
+		grid-area: 3 / 8 / span 2 / span 7;
 	}
 
 	/* here the tiles are a fixed 2 units tall, and what's in them is cut
@@ -3513,7 +3525,7 @@ cap subt:not(:has(.material-symbols)) {
 }
 
 /* ==========================================================================
-   Live tiles (LastFmCard, TwitterCard, MastodonCard, GithubCard)
+   Live tiles (LastFmCard, SteamCard, MastodonCard, GithubCard)
    ========================================================================== */
 
 .livecard {
@@ -3693,8 +3705,7 @@ cap subt:not(:has(.material-symbols)) {
 	display: block;
 }
 
-/* Social post cards (MastodonCard, TwitterCard; markup in
-   src/components/SocialPost.tsx) */
+/* Social post cards (MastodonCard; markup in src/components/SocialPost.tsx) */
 
 .feed-card {
 	position: relative;

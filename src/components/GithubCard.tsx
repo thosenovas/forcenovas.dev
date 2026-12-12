@@ -137,7 +137,7 @@ function GithubCard(this: FC) {
 		};
 	};
 
-	const fallbackUrl = "https://github.com/bomberfish";
+	const fallbackUrl = "https://github.com/thosenovas";
 
 	return (
 		<div

@@ -1,8 +1,9 @@
-// Shared pieces of the social post cards (MastodonCard, TwitterCard): the
-// fetch/refresh loop, the card header and the post's pictures, author, body
-// and counts. Plain functions rather than components, so the cards render the
-// exact same DOM (and hydrate the same) as when this was inlined in each.
-// Their styles are the "Social post cards" section of src/style.css.
+// Shared pieces of the social post cards (MastodonCard; SteamCard uses the
+// fetch/refresh loop): the fetch/refresh loop, the card header and the post's
+// pictures, author, body and counts. Plain functions rather than components,
+// so the cards render the exact same DOM (and hydrate the same) as when this
+// was inlined in each. Their styles are the "Social post cards" section of
+// src/style.css.
 
 import { ComponentChild, createState, FC, Stateful } from "dreamland/core";
 import { ago, compactAgo } from "../lib/format";

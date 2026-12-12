@@ -3,7 +3,7 @@ import { WebButton, ButtonList, showCopiedToast } from "../components/Buttons";
 import Footer from "../components/Footer";
 import ContactCard from "../components/ContactCard";
 import LastFmCard from "../components/LastFmCard";
-import TwitterCard from "../components/TwitterCard";
+import SteamCard from "../components/SteamCard";
 import GithubCard from "../components/GithubCard";
 import MastodonCard from "../components/MastodonCard";
 import { EmailIcon, DiscordIcon, SignalIcon } from "../components/SocialIcons";
@@ -314,7 +314,7 @@ function Homepage(this: FC) {
 								class="me-tile"
 								w={2}
 								h={2}
-								title="my profile picture! click to view full size."
+								title=""
 							>
 								<span class="tile-image">
 									<picture>
@@ -420,7 +420,7 @@ function Homepage(this: FC) {
 						<Tiles class="live-stack">
 							<LastFmCard />
 							<MastodonCard />
-							<TwitterCard />
+							<SteamCard />
 							<GithubCard />
 						</Tiles>
 					</PanoramaSection>

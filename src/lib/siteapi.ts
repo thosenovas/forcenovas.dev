@@ -126,57 +126,6 @@ export interface MastodonResponse {
 	status: MastodonStatus | null;
 }
 
-export interface TweetAttachment {
-	type: "image" | "video" | "gifv";
-	url: string;
-	previewUrl: string | null;
-	description: string | null;
-	width: number | null;
-	height: number | null;
-}
-
-export interface TweetCard {
-	url: string;
-	title: string;
-	description: string | null;
-	domain: string | null;
-	image: string | null;
-	imageWidth: number | null;
-	imageHeight: number | null;
-}
-
-export interface Tweet {
-	id: string;
-	url: string;
-	createdAt: string;
-	sensitive: boolean;
-	language: string | null;
-	text: string; // plain text, t.co links already expanded
-	inReplyToId: string | null;
-	counts: {
-		replies: number;
-		retweets: number;
-		likes: number;
-		quotes: number;
-		views: number | null;
-	};
-	account: {
-		displayName: string;
-		screenName: string;
-		url: string;
-		avatar: string | null;
-		followersCount: number | null;
-	};
-	attachments: TweetAttachment[];
-	links: { url: string; displayUrl: string }[];
-	card: TweetCard | null;
-	quote: Tweet | null;
-}
-
-export interface TwitterResponse {
-	tweet: Tweet | null;
-}
-
 export interface GithubRepo {
 	name: string;
 	owner: string;
@@ -302,13 +251,6 @@ export const getLastfmTrackInfo = (
 export const getMastodon = (signal?: AbortSignal, cacheBust?: boolean) =>
 	fetchJson<MastodonResponse>(
 		withImageOptions("/v1/mastodon", IMAGE_OPTIONS.social),
-		signal,
-		cacheBust
-	);
-
-export const getTwitter = (signal?: AbortSignal, cacheBust?: boolean) =>
-	fetchJson<TwitterResponse>(
-		withImageOptions("/v1/twitter", IMAGE_OPTIONS.social),
 		signal,
 		cacheBust
 	);
