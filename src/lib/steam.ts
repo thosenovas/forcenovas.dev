@@ -1,8 +1,13 @@
 // Steam's live tile: the hours of the past two weeks and the games they went
-// into. The data is a file the site's own workflow leaves behind
-// (scripts/fetch-steam.mjs, run by .github/workflows/live.yml): Steam's
-// profile XML has no CORS headers, and the site is static, so the page can't
-// ask Steam itself.
+// into. Steam's profile XML has no CORS headers and the site is static, so
+// the page can't ask Steam itself: a workflow fetches it (scripts/fetch-steam.mjs)
+// and leaves the answer in a file the page reads.
+//
+// That file lives in a repository of its own (see LIVE_REPO), refreshed every
+// five minutes, so the commits don't pile up in this one and Pages isn't
+// rebuilt for each: raw files come with CORS open. The copy this repository
+// builds with (/live/steam.json, .github/workflows/live.yml) is the fallback
+// for when that repository can't be reached.
 
 export interface SteamGame {
 	appId: number | null;
@@ -43,12 +48,32 @@ export interface SteamLive {
 	recent: SteamGame[];
 }
 
-export const getSteam = async (signal?: AbortSignal, cacheBust?: boolean) => {
-	const url = "/live/steam.json" + (cacheBust ? "?_=" + Date.now() : "");
-	const res = await fetch(url, {
-		signal,
-		cache: cacheBust ? "no-store" : "default",
-	});
+// the data repository, and the file in it
+const LIVE_REPO = "thosenovas/steam-live";
+const REMOTE = `https://raw.githubusercontent.com/${LIVE_REPO}/main/steam.json`;
+// the copy this site builds with, for when the repository above doesn't answer
+const LOCAL = "/live/steam.json";
+
+const readJson = async (
+	url: string,
+	signal?: AbortSignal,
+	cacheBust?: boolean
+) => {
+	const res = await fetch(
+		url +
+			(cacheBust ? (url.includes("?") ? "&" : "?") + "_=" + Date.now() : ""),
+		{ signal, cache: cacheBust ? "no-store" : "default" }
+	);
 	if (!res.ok) throw new Error(`http_${res.status}`);
 	return (await res.json()) as SteamLive;
+};
+
+export const getSteam = async (signal?: AbortSignal, cacheBust?: boolean) => {
+	try {
+		return await readJson(REMOTE, signal, cacheBust);
+	} catch (e) {
+		// (an abort is the card's own doing, and isn't a reason to fall back)
+		if (signal?.aborted) throw e;
+		return await readJson(LOCAL, signal, cacheBust);
+	}
 };

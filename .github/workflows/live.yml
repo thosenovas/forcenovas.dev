@@ -1,14 +1,15 @@
 name: Live data (Steam)
 
-# The live tiles' data, fetched where CORS doesn't apply and committed for
-# the static site to read. Only Steam for now; another source (letterboxd,
-# youtube) is another script and another step here.
+# The fallback copy of the Steam tile's data: the site reads the file in
+# forcenovas/steam-live first (see LIVE_REPO in src/lib/steam.ts), and this
+# repository's own copy is what it falls back to when that can't be reached.
+# So this one runs rarely: often enough to be a sane answer, not so often
+# that it's a commit every half hour in a repository that rebuilds Pages.
 
 on:
   schedule:
-    # every half hour. GitHub can run these late, never early, and drops
-    # them under load; the tile keeps the last good answer either way.
-    - cron: "*/30 * * * *"
+    # every six hours
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:

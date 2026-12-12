@@ -1,5 +1,5 @@
 import { dirname, resolve as resolvePath } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { Feed } from "feed";
 import { renderSsr } from "dreamland/vite";
@@ -73,7 +73,9 @@ async function processInlineStyles(html) {
 	return output;
 }
 
-const entry = await import(resolve("dist/server/main-server.js"));
+// (a bare Windows path reads as a URL with the drive's letter for a scheme,
+// which the ESM loader refuses: it has to be a file:// URL)
+const entry = await import(pathToFileURL(resolve("dist/server/main-server.js")).href);
 
 entry.default("/");
 const paths = entry.router.ssgables();

@@ -5,9 +5,10 @@ import { feedStatus, liveFeed } from "./SocialPost";
 import { ProgressBar } from "metro-dreamland";
 import { wsrvPicture } from "./WsrvPicture";
 
-// the file changes at most every half hour (the workflow's cron), so
-// there's little to gain from asking more often than this
-const REFRESH_MS = 5 * 60_000;
+// The data comes from a repository of its own (LIVE_REPO, in src/lib/steam.ts),
+// refreshed every five minutes; the file this site builds with is the
+// fallback, so there's no point asking more often than this
+const REFRESH_MS = 60_000;
 
 const PROFILE_FALLBACK = "https://steamcommunity.com";
 

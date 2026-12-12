@@ -354,30 +354,21 @@ function Homepage(this: FC) {
 						<div class="about-column">
 							<div class="about-text" data-m-feather data-m-fit>
 								<p>
-									hi! i'm a usual guy w/ blender ai engineering and computer 
-                                                                        engineering skills from minsk, belarus. love doing silly things
-									sometimes i make <code>use(ful|less)</code> things.{" "}
-									<span class="weather-line" />
-                                                                </p>
+									hi! i'm a chill guy w/ blender ai engineering and computer 
+                                    engineering skills from minsk, belarus. love doing weird stuff
+									and making things easier with code and ai{" "}
+                                </p>
 								<p>
-									my native languages are swift and javascript, though i'm also
-									decent at java and all the usual C-family languages.
+									actually at this moment i only know js, c and python now, but actually i want
+									to learn cpp or java at summer
 								</p>
 								<p>
-									i'm also a part of{" "}
-									<a href="https://mercurywork.shop" target="_blank">
-										mercury workshop
-									</a>
-									, a collective of software developers best known for the{" "}
-									<a href="https://sh1mmer.me" target="_blank">
-										sh1mmer
-									</a>{" "}
-									chromebook exploit. (fun fact: i actually made the current
-									iteration of the group's website too!)
+									i'm also familiar with bash, docker, sfm, blender and photoshop, so
+									i am free to help you with this any time you want!
 								</p>
 								<p>
-									i'm also somewhat active in the ios modding and jailbreak
-									scene, so say hi if you see me around!
+									also i understand english, russian and belarussian, also want to get some
+									japanese knowledge. have good time looking through this website!
 								</p>
 							</div>
 							<div class="about-more">
