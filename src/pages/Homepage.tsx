@@ -150,7 +150,7 @@ function Homepage(this: FC) {
 	// (lit for the first half of each, a CSS animation started on the
 	// second), and stay lit for anyone who's asked for less motion.
 	let ticking = 0;
-	const CLOCK = new Intl.DateTimeFormat("en-CA", {
+	const CLOCK = new Intl.DateTimeFormat("ru-RU", {
 		timeZone: "America/Toronto",
 		hour: "2-digit",
 		minute: "2-digit",
@@ -354,10 +354,11 @@ function Homepage(this: FC) {
 						<div class="about-column">
 							<div class="about-text" data-m-feather data-m-fit>
 								<p>
-									i'm an 18 y/o high school student from waterloo, canada, and
+									hi! i'm a usual guy w/ blender ai engineering and computer 
+                                                                        engineering skills from minsk, belarus. love doing silly things
 									sometimes i make <code>use(ful|less)</code> things.{" "}
 									<span class="weather-line" />
-								</p>
+                                                                </p>
 								<p>
 									my native languages are swift and javascript, though i'm also
 									decent at java and all the usual C-family languages.
