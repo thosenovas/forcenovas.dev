@@ -151,7 +151,7 @@ function Homepage(this: FC) {
 	// second), and stay lit for anyone who's asked for less motion.
 	let ticking = 0;
 	const CLOCK = new Intl.DateTimeFormat("ru-RU", {
-		timeZone: "America/Toronto",
+		timeZone: "Europe/Minsk",
 		hour: "2-digit",
 		minute: "2-digit",
 		second: "2-digit",
