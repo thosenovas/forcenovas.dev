@@ -1,5 +1,6 @@
-// The weather over the page: Kitchener-Waterloo's, as Environment Canada
-// has it (siteapi's /v1/weather), and what that makes of the background.
+// The weather over the page: Minsk's, as OpenWeather has it (or Open-Meteo,
+// when there's no key: scripts/fetch-weather.mjs), and what that makes of the
+// background.
 //
 // Everything that draws the background reads one thing from here, the
 // Scene: how much rain, snow or ice is coming down and at what slant, how
@@ -7,7 +8,7 @@
 // moon are and how light it is. src/lib/weather/rain.ts draws what falls (with
 // snow.ts and ice.ts), src/lib/weather/sky.ts the sky behind it.
 //
-// The sun and moon are where they really are over Waterloo: their
+// The sun and moon are where they really are over Minsk: their
 // positions are worked out from the time (the usual low-precision
 // formulas, good to a fraction of a degree), so the day comes and goes
 // with the seasons and the moon has its real phase, turned the way it's
@@ -39,13 +40,14 @@ import {
 	type WeatherResponse,
 } from "../siteapi";
 
-// Waterloo, Ontario
-const LAT = 43.46;
-const LON = -80.52;
+// Minsk
+const LAT = 53.9006;
+const LON = 27.559;
+const PLACE = "Europe/Minsk";
 
-const REFRESH_MS = 10 * 60_000; // siteapi caches it for as long
+const REFRESH_MS = 10 * 60_000; // the file is rewritten hourly; this reads it again
 const CLOCK_MS = 60_000; // the sun moves
-const STORE = "weather"; // the last answer, for the next page load
+const STORE = "weather-minsk"; // the last answer, for the next page load
 const STORE_FRESH_MS = 45 * 60_000;
 const FORCE_STORE = "weather-force"; // weather picked on the about page
 const RAIN_STORE = "rain-backdrop"; // "photo" to have the photo behind rain
@@ -64,10 +66,10 @@ export interface Body {
 export interface Scene {
 	kind: WeatherKind;
 	intensity: WeatherIntensity | null;
-	/** Environment Canada's words for it ("Light Rain"), if it's theirs. */
+	/** The provider's words for it ("Light Rain"), if they're theirs. */
 	condition: string | null;
 	temperature: number | null;
-	/** From Environment Canada (and to be credited), not made up. */
+	/** From the provider (and to be credited), not made up. */
 	live: boolean;
 	attribution: string | null;
 
@@ -194,7 +196,7 @@ function place(d: number, ra: number, dec: number) {
 	};
 }
 
-/** The sun's height over Waterloo, in degrees. */
+/** The sun's height over Minsk, in degrees. */
 export function sunAltitude(time: number) {
 	const d = days(time);
 	const s = sunCoords(d);
@@ -350,7 +352,7 @@ function coverOf(kind: WeatherKind, condition: string | null) {
 // is falling from it, which makes it nimbostratus; and so on.
 //
 // An automatic report can't see above about 10,000 ft, and a report can't
-// see through a layer to what's above it, so when Environment Canada calls
+// see through a layer to what's above it, so when the provider calls
 // the sky cloudier than the layers add up to, the difference is put up
 // high. With no report at all it's made up from their wording alone, and
 // which of the plausible skies it is changes every couple of hours.
@@ -607,23 +609,23 @@ interface Override {
 	report: Partial<Report> | null;
 	/** A time of day: an offset from now to when the sun's where it's wanted. */
 	shift: number | null;
-	/** ...or a time by the clock in Waterloo, in minutes after midnight: it stays that time. */
+	/** ...or a time by the clock in Minsk, in minutes after midnight: it stays that time. */
 	minutes?: number | null;
 }
 
-/** What time it is in Waterloo, in minutes after midnight. */
+/** What time it is in Minsk, in minutes after midnight. */
 export function minutesNow(time = Date.now()) {
 	const parts = new Intl.DateTimeFormat("en-CA", {
 		hour: "2-digit",
 		minute: "2-digit",
 		hourCycle: "h23",
-		timeZone: "America/Toronto",
+		timeZone: PLACE,
 	}).formatToParts(new Date(time));
 	const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
 	return get("hour") * 60 + get("minute");
 }
 
-/** When, today, it's that many minutes after midnight in Waterloo. */
+/** When, today, it's that many minutes after midnight in Minsk. */
 export const atMinutes = (minutes: number) =>
 	Date.now() + (minutes - minutesNow()) * 60_000;
 
@@ -759,7 +761,7 @@ declare global {
 }
 
 let latest: Report = DEFAULT;
-// everything Environment Canada said, for the weather page (/weather)
+// everything the provider said, for the weather page (/weather)
 let answer: WeatherResponse | null = null;
 
 /** The whole of the last report: the hours ahead, the warnings, the lot. Null until there's been one. */
@@ -847,7 +849,7 @@ export function scene(): Scene {
 	return current;
 }
 
-/** The last weather Environment Canada gave, if it's still worth going by. */
+/** The last weather the provider gave, if it's still worth going by. */
 function remembered(): Report | null {
 	try {
 		const kept = JSON.parse(localStorage.getItem(STORE) ?? "null");
@@ -884,7 +886,7 @@ let forcedTime: number | null = null;
 
 /**
  * What's been picked instead of the real weather and the real time (null:
- * the real one). The time is minutes after midnight in Waterloo.
+ * the real one). The time is minutes after midnight in Minsk.
  */
 export const forced = () => ({ kind: forcedKind, time: forcedTime });
 
@@ -914,7 +916,7 @@ export const pretending = () => (override != null && !aside) || glimpse != null;
 /** Whether it's a part of the forecast that's showing (preview()), not now. */
 export const previewing = () => glimpse != null;
 
-/** What Environment Canada says it's doing, whatever's been picked; null if it hasn't said. */
+/** What the provider says it's doing, whatever's been picked; null if it hasn't said. */
 export const reported = () =>
 	latest.live
 		? {

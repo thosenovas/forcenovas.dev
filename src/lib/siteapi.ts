@@ -262,7 +262,13 @@ export const getGithub = (signal?: AbortSignal, cacheBust?: boolean) =>
 		cacheBust
 	);
 
-// ---- weather (Environment and Climate Change Canada, by way of siteapi) ----
+// ---- weather (Minsk, by way of the live data repository) ----
+//
+// OpenWeather has no CORS headers worth trusting with a key, and the site is
+// static, so a workflow fetches it (scripts/fetch-weather.mjs) and leaves the
+// answer in a repository of its own, refreshed every hour: raw files come
+// with CORS open. The copy this repository builds with (/live/weather.json,
+// .github/workflows/live.yml) is the fallback for when that can't be reached.
 
 export type WeatherKind =
 	| "clear"
@@ -284,8 +290,10 @@ export interface WeatherWind {
 }
 
 export interface WeatherResponse {
+	/** The live file's provenance ("openweather", "open-meteo"); absent from older copies. */
+	source?: string;
 	location: { id: string; name: string | null; region: string | null; url: string | null };
-	/** ECCC's licence: show this wherever the data is shown. */
+	/** Whose data it is: show this wherever the data is shown. */
 	attribution: string;
 	updatedAt: string | null;
 	current: {
@@ -314,7 +322,7 @@ export interface WeatherResponse {
 		precipChance: number | null; // %
 		wind: WeatherWind;
 	}[];
-	/** The days ahead, as days and nights in turn, soonest first. (Absent from an older siteapi.) */
+	/** The days ahead, as days and nights in turn, soonest first. */
 	daily?: {
 		name: string | null;
 		night: boolean;
@@ -335,7 +343,7 @@ export interface WeatherResponse {
 	}[];
 	/** A thunderstorm now, or a warning or watch for one in effect. */
 	thunderstorm: boolean;
-	/** The cloud layers over the airport (its METAR), or null if that couldn't be had. */
+	/** Cloud layers seen from the ground (a METAR), when the provider has them: the live file has none, and the sky works them out from the wording. */
 	clouds?: WeatherClouds | null;
 }
 
@@ -356,5 +364,32 @@ export interface WeatherClouds {
 	raw: string | null;
 }
 
-export const getWeather = (signal?: AbortSignal, cacheBust?: boolean) =>
-	fetchJson<WeatherResponse>("/v1/weather", signal, cacheBust);
+// the data repository, and the file in it (see the top of this section)
+const LIVE_WEATHER_REPO = "thosenovas/steam-live";
+const WEATHER_REMOTE = `https://raw.githubusercontent.com/${LIVE_WEATHER_REPO}/main/weather.json`;
+// the copy this site builds with, for when the repository above doesn't answer
+const WEATHER_LOCAL = "/live/weather.json";
+
+const readWeather = async (
+	url: string,
+	signal?: AbortSignal,
+	cacheBust?: boolean
+) => {
+	const res = await fetch(
+		url +
+			(cacheBust ? (url.includes("?") ? "&" : "?") + "_=" + Date.now() : ""),
+		{ signal, cache: cacheBust ? "no-store" : "default" }
+	);
+	if (!res.ok) throw new Error(`http_${res.status}`);
+	return (await res.json()) as WeatherResponse;
+};
+
+export const getWeather = async (signal?: AbortSignal, cacheBust?: boolean) => {
+	try {
+		return await readWeather(WEATHER_REMOTE, signal, cacheBust);
+	} catch (e) {
+		// (an abort is the caller's own doing, and isn't a reason to fall back)
+		if (signal?.aborted) throw e;
+		return await readWeather(WEATHER_LOCAL, signal, cacheBust);
+	}
+};

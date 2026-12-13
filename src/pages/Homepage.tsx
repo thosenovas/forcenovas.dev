@@ -357,6 +357,7 @@ function Homepage(this: FC) {
 									hi! i'm a chill guy w/ blender ai engineering and computer 
                                     engineering skills from minsk, belarus. love doing weird stuff
 									and making things easier with code and ai{" "}
+									<span class="weather-line" />
                                 </p>
 								<p>
 									actually at this moment i only know js, c and python, but actually i want

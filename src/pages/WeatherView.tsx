@@ -61,7 +61,7 @@ const PLACE = "America/Toronto";
 // "16:00"
 const clock = (iso: string | null, minutes = true) => {
 	if (!iso) return "–";
-	const parts = new Intl.DateTimeFormat("en-CA", {
+	const parts = new Intl.DateTimeFormat("ru-RU", {
 		hour: "2-digit",
 		minute: "2-digit",
 		hourCycle: "h23",
