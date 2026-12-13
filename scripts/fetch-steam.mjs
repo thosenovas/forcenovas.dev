@@ -1,4 +1,4 @@
-// Steam, for the live tile: the hours of the past two weeks, and the games
+// the hours of the past two weeks, and the games
 // they went into, left in public/live/steam.json for src/lib/steam.ts. Run
 // by .github/workflows/live.yml every half hour: Steam's profile XML has no
 // CORS headers, and the site is static, so the page can't ask Steam itself.
