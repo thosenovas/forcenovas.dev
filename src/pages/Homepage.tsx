@@ -6,7 +6,7 @@ import LastFmCard from "../components/LastFmCard";
 import SteamCard from "../components/SteamCard";
 import GithubCard from "../components/GithubCard";
 import MastodonCard from "../components/MastodonCard";
-import { EmailIcon, DiscordIcon, SignalIcon } from "../components/SocialIcons";
+import { EmailIcon, DiscordIcon, TelegramIcon } from "../components/SocialIcons";
 import ProjectTile from "../components/ProjectTile";
 import {
 	Link,
@@ -473,8 +473,8 @@ function Homepage(this: FC) {
 								ph={2}
 								contact={{
 									platform: "email",
-									username: "me@bomberfish.ca",
-									url: "mailto:me@bomberfish.ca",
+									username: "me@forcenovas.dev",
+									url: "mailto:me@forcenovas.dev",
 								}}
 							>
 								<EmailIcon />
@@ -487,33 +487,33 @@ function Homepage(this: FC) {
 								ph={2}
 								contact={{
 									platform: "discord",
-									username: "@bomberfish",
-									url: "https://discordapp.com/users/470637062870269952",
+									username: "@forcenovas",
+									url: "https://discordapp.com/users/1290731084945817724",
 								}}
 							>
 								<DiscordIcon />
 							</ContactCard>
 							<ContactCard
-								color="c-cobalt"
+								color="c-cyan"
 								w={2}
 								h={1}
 								pw={2}
 								ph={2}
 								contact={{
-									platform: "signal",
-									username: "@one.337",
-									url: "https://signal.me/#eu/Hj17C2gxd-rMfhgGYLZADiwtnP9y1xDF9waDfQxJudgShHBOqThJXLLHV4ZPmPny",
+									platform: "telegram",
+									username: "@frnovas",
+									url: "https://t.me/frnovas",
 								}}
 							>
-								<SignalIcon />
+								<TelegramIcon />
 							</ContactCard>
 						</Tiles>
 					</PanoramaSection>
-
-					<PanoramaSection class="blog-section" id="blog">
+								
+					<PanoramaSection class="art-section" id="blog"> 
 						<PanoramaHeading>
 							<Link href="/blog">
-								see my (relatively dead) blog
+								take a look at my arts!
 								<MoreArrow />
 							</Link>
 						</PanoramaHeading>
