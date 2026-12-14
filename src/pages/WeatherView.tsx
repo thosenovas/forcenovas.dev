@@ -55,7 +55,7 @@ import type { WeatherResponse } from "../lib/siteapi";
 //
 // Styles: "the weather page" in src/style.css.
 
-const PLACE = "America/Toronto";
+const PLACE = "Europe/Minsk";
 // Waterloo's time on the 24-hour clock, as the rest of the site has it:
 // "16:30", or for a whole hour (`minutes` false, the forecast's hours)
 // "16:00"
