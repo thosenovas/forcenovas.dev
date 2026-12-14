@@ -42,13 +42,13 @@ const SURFACES =
 // drops, a downpour twice the usual number, longer and faster, and the
 // lean is the wind's, gusts and all. Snow and ice fall in the same canvas
 // (snow.ts, ice.ts), on the same tiles.
-const DENSITY = 1 / 100; // drops per px² of viewport, in moderate rain
-const MAX_DROPS = 180; // ...and at most, in moderate rain
-const DROPS_LIMIT = 360; // at most, in any
+const DENSITY = 1 / 10; // drops per px² of viewport, in moderate rain
+const MAX_DROPS = 7200; // ...and at most, in moderate rain
+const DROPS_LIMIT = 7200; // at most, in any
 // ...and all of that (and the snow and the ice) by how much the machine
 // can take: gpu.ts sizes up its graphics card, which is as good a measure
 // as there is of the rest of it. The sky's drawn to the same scale.
-const PLENTY: Record<Quality, number> = { low: 0.5, medium: 0.75, high: 1 };
+const PLENTY: Record<Quality, number> = { low: 0, medium: 0.3, high: 0.3 };
 const WIND_PER_KMH = 1 / 110; // slant (horizontal px per vertical px) per km/h of wind
 const MAX_SLANT = 0.7;
 const WIND_RANGE = 0.07; // ± slant from the mouse's x position
