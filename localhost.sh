@@ -32,5 +32,6 @@ waiter=$!
 
 trap 'kill "$waiter" 2>/dev/null || true' EXIT
 
-echo "==> The server is ready! Link: $URL"
+echo "==> The port is ready! Link: $URL"...
+echo "==> ...But may take some time to compile site.
 pnpm dev
