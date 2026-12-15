@@ -248,7 +248,7 @@ function Homepage(this: FC) {
 						e.preventDefault();
 						try {
 							navigator.clipboard.writeText(
-								'<a href="https://forcenovas.dev" referrerpolicy="unsafe-url" >\n<img src="https://forcenovas.dev/button.gif" alt="forcenovas.dev" title="forcenovas.dev" />\n</a>'
+								'<a href="https://forcenovas.dev" referrerpolicy="unsafe-url" >\n<img src="https://forcenovas.dev/button.png" alt="forcenovas.dev" title="forcenovas.dev" />\n</a>'
 							);
 							showCopiedToast();
 						} catch {
