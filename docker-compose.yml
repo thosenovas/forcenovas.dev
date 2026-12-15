@@ -1,10 +1,17 @@
-# forcenovas.dev test deployment: static site on test.forcenovas.dev.
-# Build & run on the VPS:
-#   docker compose up -d --build
-# needs DNS A/AAAA for test.forcenovas.dev -> this host + ports 80/443 free.
+# forcenovas.dev test deployment: prebuilt image from GHCR.
+# Build & push happens in .github/workflows/docker.yml (push to master).
+#
+#   docker login ghcr.io -u <user>   # only needed until the package is public
+#   docker compose pull
+#   docker compose up -d
+#
+# update flow:
+#   docker compose pull && docker compose up -d
+
 services:
   web:
-    build: .
+    # pin the tag you pulled, or override: WEB_IMAGE=ghcr.io/thosenovas/forcenovas.dev:latest docker compose up -d
+    image: ${WEB_IMAGE:-ghcr.io/thosenovas/forcenovas.dev:sha-d287fcd}
     restart: unless-stopped
     ports:
       - "80:80"
