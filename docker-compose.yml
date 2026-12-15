@@ -1,0 +1,21 @@
+# forcenovas.dev test deployment: static site on test.forcenovas.dev.
+# Build & run on the VPS:
+#   docker compose up -d --build
+# needs DNS A/AAAA for test.forcenovas.dev -> this host + ports 80/443 free.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # caddy keeps its certificate and ACME account here so restarts
+      # don't re-issue (rate limits)
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
