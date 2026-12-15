@@ -1,28 +1,27 @@
-# forcenovas.dev test deployment: prebuilt image from GHCR.
-# Build & push happens in .github/workflows/docker.yml (push to master).
+# forcenovas.dev dev environment: vite dev server on 5173, published to the host.
 #
-#   docker login ghcr.io -u <user>   # only needed until the package is public
-#   docker compose pull
-#   docker compose up -d
+#   docker compose up --build
+#   → http://localhost:5173 (vite dev server, host: true)
 #
-# update flow:
-#   docker compose pull && docker compose up -d
+# The production image (caddy, static build) is built by CI and pulled from
+# GHCR; see .github/workflows/docker.yml. For a production-ish local run:
+#   docker build --target caddy -t forcenovas.dev:prod .
+#   docker run -p 80:80 -p 443:443 -p 443:443/udp forcenovas.dev:prod
+#
+# For live-edit hacking, mount the source over the image (note: node_modules
+# in the image is then hidden by nothing — keep the paths read/write):
+#   volumes:
+#     - ./src:/app/src
+#     - ./public:/app/public
 
 services:
   web:
-    # pin the tag you pulled, or override: WEB_IMAGE=ghcr.io/thosenovas/forcenovas.dev:latest docker compose up -d
-    image: ${WEB_IMAGE:-ghcr.io/thosenovas/forcenovas.dev:sha-d287fcd}
+    build:
+      context: .
+      target: dev
+    image: forcenovas.dev:dev
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      # caddy keeps its certificate and ACME account here so restarts
-      # don't re-issue (rate limits)
-      - caddy_data:/data
-      - caddy_config:/config
-
-volumes:
-  caddy_data:
-  caddy_config:
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
