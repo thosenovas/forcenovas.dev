@@ -70,84 +70,36 @@ function PeopleButtons(this: FC) {
 	return (
 		<>
 			<WebButton
-				src="https://mercurywork.shop/button.gif"
-				title="Mercury Workshop"
-				href="https://mercurywork.shop"
-			/>
-			<WebButton src="https://velzie.rip/88x31.png" href="https://velzie.rip" />
-			<WebButton src="https://percs.dev/button.gif" href="https://percs.dev" />
-			<WebButton
-				src="https://foxmoss.com/foxmossbutton.png"
-				href="https://foxmoss.com"
-			/>
-			<WebButton src="https://wearr.dev/88x31.gif" href="https://wearr.dev" />
-			<WebButton
-				src="https://errorcodezero.dev/button.gif"
-				href="https://www.errorcodezero.dev/"
-			/>
-			<WebButton
-				src="https://qwq.sh/88x31/hazelcaffe.png"
-				href="https://qwq.sh"
-			/>
-			<WebButton
-				src="https://madz.mov/assets/images/buttons/friends/madzbutton.gif"
-				href="https://madz.mov"
-			/>
-			<WebButton
-				src="https://doskel.net/buttons/doskel.gif"
-				href="https://doskel.net/"
-			/>
-			<WebButton
 				src="https://tiago.zip/button.gif"
 				href="https://tiago.zip"
-			/>
-			<WebButton
-				src="https://thememesniper.dev/images/88x31.png"
-				href="https://thememesniper.dev"
-			/>
-			<WebButton
-				src="https://www.hrtowii.dev/88x31-madoka.png"
-				href="https://www.hrtowii.dev/"
 			/>
 			<WebButton
 				src="/buttons/jack.cab.gif"
 				href="https://jack.cab/?utm_content=jack-button"
 			/>
-			<WebButton src="https://3kh0.net/button.png" href="https://3kh0.net" />
 			<WebButton
-				src="https://circulars.dev/circular-88x31.gif"
-				href="https://circulars.dev"
+				src="./buttons/bomberfish.png"
+				title="Hes making really nice projects at github!"
+				href="https://bomberfish.ca"
 			/>
 			<WebButton
-				src="https://malborge.cfd/assets/button.gif"
-				href="https://malborge.cfd"
+				src="https://melankorin.net/assets/img/buttons/button-1.gif"
+				href="https://melankorin.net"
+			/>
+			<WebButton src="https://wearr.dev/88x31.gif" href="https://wearr.dev" />
+			<WebButton
+				src="https://qwq.sh/88x31/hazelcaffe.png"
+				href="https://qwq.sh"
 			/>
 			<WebButton
 				src="https://lunarion31.dev/static/img/buttons/lumi.gif"
 				href="https://lunarion31.dev"
 			/>
-			<WebButton src="https://gideon.sh/88x31.gif" href="https://gideon.sh" />
-			<WebButton
-				src="https://cdn.dispherical.com/88x31.png"
-				href="https://dispherical.com"
-			/>
-			<WebButton
-				src="https://w.on-t.work/assets/88x31.png"
-				href="https://w.on-t.work"
-			/>
 			<WebButton
 				src="https://notfire.cc/design/images/buttons/notfire-cc-88x31-af.gif"
 				href="https://notfire.cc"
 			/>
-			<WebButton
-				src="https://zenfyr.dev/88_31/88_31.webp"
-				href="https://zenfyr.dev"
-			/>
 			<WebButton src="/buttons/ipg.gif" href="https://invoxiplaygames.uk" />
-			<WebButton
-				src="https://melankorin.net/assets/img/buttons/button-1.gif"
-				href="https://melankorin.net"
-			/>
 		</>
 	);
 }
@@ -161,71 +113,42 @@ function OtherButtons(this: FC) {
 				href="https://dreamland.js.org/?uwu"
 			/>
 			<WebButton
-				src="https://simpleanalyticsbadges.com/bomberfish.ca?mode=dark&text=f7e9fb&background=221c21&logo=dca6e3"
-				title="If you don't like analytics, respectfully fuck off."
-				href="https://dashboard.simpleanalytics.com/bomberfish.ca?utm_source=bomberfish.ca&utm_content=badge"
+				src="/buttons/telegram.png"
+				title="One of the best messengers!"
+				href="https://telegram.org"
 			/>
 			<WebButton
 				src="/buttons/any-browser.gif"
 				title="View this site on *any* web browser! No, seriously!"
 				href="https://anybrowser.org/campaign/index.html"
 			/>
-			{/* TODO: update this to mozilla's latest shenanigans */}
 			<WebButton
-				src="/buttons/firefox.gif"
-				title="Firefox is EVIL!"
-				href="https://lunduke.locals.com/post/5871895/mozilla-firefox-goes-anti-privacy-pro-advertising"
+				src="/buttons/tetrio.png"
+				title="Puzzle in this modern yet familiar online stacker!"
+				href="https://tetr.io"
 			/>
 			<WebButton
-				src="/buttons/valid-rss-rogers.gif"
-				title="View my blog as an RSS feed!"
-				href="/feed.xml"
-			/>
-			<WebButton
-				src="/buttons/valid-atom.gif"
-				title="View my blog as an Atom feed!"
-				href="/atom.xml"
-			/>
-			<WebButton
-				src="/buttons/invalidator.gif"
-				title="HTML parser devs hate this one easy trick!"
-				href="https://validator.w3.org/nu/?doc=http%3A%2F%2Fbomberfish.ca%2F"
-			/>
-			<WebButton
-				src="/buttons/cssdif.gif"
-				title="CSS overflow is my mortal enemy."
-			/>
-			<WebButton src="/buttons/wdw.gif" href="https://wetdry.world" />
+				src="/buttons/github.png"
+				title="With love from coders for coders!"
+				href="https://github.com"
+			/>	
 			<WebButton
 				src="https://eightyeightthirty.one/88x31.png"
-				href="https://eightyeightthirty.one/#bomberfish.ca"
+				href="https://eightyeightthirty.one/#forcenovas.dev"
 			/>
-			<WebButton src="/buttons/xkcd.gif" title="XKCD" href="https://xkcd.com" />
-			<WebButton
-				src="/buttons/balls.gif"
-				title="Google Single Sign On"
-				href="https://login.corp.google.com"
-			/>
-			<WebButton src="/buttons/modarchive.gif" href="https://modarchive.org" />
-			<WebButton src="/buttons/newgrounds.gif" href="https://newgrounds.com" />
 			<WebButton
 				src="https://smokepowered.com/smoke.gif"
 				href="https://smokepowered.com"
 			/>
-			<WebButton src="/buttons/blazed.gif" href="https://epicblazed.com" />
 			<WebButton
-				src="/buttons/github.gif"
-				href="https://github.com"
-				title="Social Coding!"
+				src="./buttons/arch.png"
+				title="I use arch btw!"
+				href="https://archlinux.org"
 			/>
-			<WebButton src="/buttons/macmade-wht.gif" title="I <3 Macintosh" />
-			<WebButton src="/buttons/stop.gif" title="STOP" />
-			<WebButton
-				src="/buttons/cdaweb.gif"
-				title="It's more likely than you think."
-				href="https://cira.ca"
-			/>
-			<WebButton src="/buttons/ieborg.gif" title="Resistance is futile." />
+			<iframe src="//incr.easrng.net/badge?key=changeme" 
+			style="background: url(//incr.easrng.net/bg.gif)" 
+			title="increment badge" 
+			width="88" height="31" frameborder="50"></iframe>
 			<WebButton
 				src="/buttons/mariokart.gif"
 				title="Play some Mario Kart!"

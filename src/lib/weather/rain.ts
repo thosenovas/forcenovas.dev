@@ -173,6 +173,7 @@ export function startRain() {
 	let surfaceBuckets: Surface[][] = [];
 	let fullSurfaceScan = false; // a card moved further in one frame than the buckets cover
 	let lastMeasureAt = -Infinity; // seconds; safety re-measure for things the cheap signals can't see (CSS transitions)
+	let lastChildListAt = -Infinity; // performance.now(); page swaps launch WAAPI entrances that move tiles without any attribute/scroll signal
 	let scrollAtMeasure = NaN; // window.scrollY at the last measure
 	let panoAtMeasure = NaN; // pano scrollLeft at the last measure
 	let surfaces: Surface[] = [];
@@ -338,7 +339,13 @@ export function startRain() {
 	// Measuring rects forces layout, so it only happens when something that
 	// can move a card actually did: a scroll, a pan, a DOM/mutation change, a
 	// class or size change, or a slow (0.75s) safety net for CSS animations.
-	const observer = new MutationObserver(() => {
+	const observer = new MutationObserver((mutations) => {
+		for (const m of mutations) {
+			if (m.type === "childList" && (m.addedNodes.length || m.removedNodes.length)) {
+				lastChildListAt = performance.now();
+				break;
+			}
+		}
 		surfacesDirty = true;
 	});
 	observer.observe(document.body, { childList: true, subtree: true });
@@ -405,6 +412,9 @@ export function startRain() {
 			window.scrollY !== scrollAtMeasure ||
 			mustMeasureForPano() ||
 			document.documentElement.classList.contains("m-swapping") ||
+			// a page just swapped: its tiles fly in on the Web Animations
+			// path (transform animations), invisible to every other signal
+			performance.now() - lastChildListAt < 1250 ||
 			seconds - lastMeasureAt > 0.75;
 		if (mustMeasure) measureSurfaces(bottom);
 	};

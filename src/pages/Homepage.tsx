@@ -242,13 +242,13 @@ function Homepage(this: FC) {
 		<div class={`buttons-section ${where}`} data-m-feather>
 			<div class="mine">
 				<WebButton
-					src="/button.gif"
+					src="/button.png"
 					title="Click to copy my button! (HTML code)"
 					on:click={(e: MouseEvent) => {
 						e.preventDefault();
 						try {
 							navigator.clipboard.writeText(
-								'<a href="https://bomberfish.ca/?ref=button" referrerpolicy="unsafe-url" >\n<img src="https://bomberfish.ca/button.gif" alt="bomberfish.ca" title="bomberfish.ca" />\n</a>'
+								'<a href="https://forcenovas.dev" referrerpolicy="unsafe-url" >\n<img src="https://forcenovas.dev/button.gif" alt="forcenovas.dev" title="forcenovas.dev" />\n</a>'
 							);
 							showCopiedToast();
 						} catch {
@@ -364,7 +364,7 @@ function Homepage(this: FC) {
 									to learn cpp or java at summer
 								</p>
 								<p>
-									i'm also familiar with bash, docker, sfm, blender and photoshop, so
+									i'm also familiar with bash, docker, sfm, minecraft, blender and photoshop, so
 									i am free to help you with this any time you want!
 								</p>
 								<p>
@@ -609,7 +609,7 @@ Homepage.style = css`
 		margin: 0 0 0.75rem 0;
 	}
 
-	/* Waterloo's time, in figures that don't jostle as they change; its
+	/* Minsk time, its
 	   colons blink with the seconds (redrawn at the turn of each, so the
 	   blink starts there: lit, then out for the second half) */
 	/* (:global: they're written in after the page is made, outside its scope) */

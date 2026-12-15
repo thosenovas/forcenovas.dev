@@ -14,24 +14,9 @@ if [ ! -d vendor/dreamland/node_modules ]; then
 	pnpm run install:dreamland
 fi
 
-(
-	i=0
-	up=0
-	while [ "$i" -lt 180 ]; do
-		if curl -sf -o /dev/null "$URL" 2>/dev/null; then
-			up=1
-			break
-		fi
-		i=$((i + 1))
-		sleep 1
-	done
-
-
-) &
-waiter=$!
 
 trap 'kill "$waiter" 2>/dev/null || true' EXIT
-
+xdg-open $URL
 echo "==> The port is ready! Link: $URL"...
 echo "==> ...But may take some time to compile site."
 pnpm dev
