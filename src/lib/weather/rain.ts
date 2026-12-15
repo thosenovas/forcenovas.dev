@@ -32,6 +32,12 @@ import { scene, type Scene } from "./index";
 import { createLightning, type Sky } from "./lightning";
 import { createSnow } from "./snow";
 
+// how much vertically a surface can move between two measurements and still
+// be found through the y-buckets without falling back to a full scan
+const SURFACE_BUCKET_PX = 64;
+const MAX_SURFACE_SHIFT = 96;
+const SURFACE_BUCKET_OFF = 1 << 14; // keys are offset so off-screen-above cards get real buckets
+
 // Anything that reads as a solid panel the rain can land on: tiles first
 // of all (a date tile on the blog list is one too).
 const SURFACES =
@@ -110,6 +116,7 @@ interface Drop {
 	alpha: number;
 	pan: number; // px it moves per px the panorama pans
 	strength: number; // 1 = untouched, drops by ABSORB per card crossed
+	bucket: number; // alpha bucket, recomputed only when the strength changes
 }
 
 interface Splash {
@@ -157,11 +164,17 @@ export function startRain() {
 	let color = "";
 	const back: BackDrop[] = [];
 	const drops: Drop[] = [];
-	const dropBucket = new Uint8Array(DROPS_LIMIT);
 	const splashes: Splash[] = [];
 	const spare: Splash[] = []; // dead splash droplets, reused
 	const splashBucket = new Uint8Array(MAX_PARTICLES);
 	const visible: Surface[] = [];
+	// visible surfaces bucketed by their top edge (rebuilt whenever the
+	// rects are measured), so a drop only meets the cards it can land on
+	let surfaceBuckets: Surface[][] = [];
+	let fullSurfaceScan = false; // a card moved further in one frame than the buckets cover
+	let lastMeasureAt = -Infinity; // seconds; safety re-measure for things the cheap signals can't see (CSS transitions)
+	let scrollAtMeasure = NaN; // window.scrollY at the last measure
+	let panoAtMeasure = NaN; // pano scrollLeft at the last measure
 	let surfaces: Surface[] = [];
 	let surfacesDirty = true;
 	let rafId: number | null = null;
@@ -221,6 +234,11 @@ export function startRain() {
 
 	// depth 0 = far (slow, short, faint), 1 = near. Reuses the object so
 	// respawning doesn't allocate every frame.
+	const bucketFor = (d: Drop) =>
+		Math.min(
+			ALPHA_STEPS - 1,
+			Math.floor(((d.alpha * d.strength) / DROP_MAX_ALPHA) * ALPHA_STEPS)
+		);
 	const resetDrop = (d: Drop, y: number) => {
 		const depth = Math.random();
 		d.x = leftmost + Math.random() * span;
@@ -230,6 +248,7 @@ export function startRain() {
 		d.alpha = 0.08 + depth * 0.22;
 		d.pan = PAN_FRONT[0] + depth * (PAN_FRONT[1] - PAN_FRONT[0]);
 		d.strength = 1;
+		d.bucket = bucketFor(d);
 		return d;
 	};
 	const newDrop = (y: number) => resetDrop({} as Drop, y);
@@ -267,6 +286,7 @@ export function startRain() {
 		sky.dpr = dpr;
 		// computed `color` resolves var()/calc() into an rgb() canvas accepts
 		color = getComputedStyle(canvas).color;
+		surfacesDirty = true; // the canvas moved (bleed/resize): rects and buckets are stale
 
 		populate();
 	};
@@ -314,14 +334,20 @@ export function startRain() {
 		span = width + reach;
 	};
 
-	// Cards come and go with route changes; re-query lazily on DOM changes,
-	// but read their rects every frame since scrolling moves them.
+	// Cards come and go with route changes; re-query lazily on DOM changes.
+	// Measuring rects forces layout, so it only happens when something that
+	// can move a card actually did: a scroll, a pan, a DOM/mutation change, a
+	// class or size change, or a slow (0.75s) safety net for CSS animations.
 	const observer = new MutationObserver(() => {
 		surfacesDirty = true;
 	});
 	observer.observe(document.body, { childList: true, subtree: true });
 
-	const updateSurfaces = () => {
+	const measureSurfaces = (bottom: number) => {
+		lastMeasureAt = seconds;
+		scrollAtMeasure = window.scrollY;
+		panoAtMeasure = pano ? pano.scrollLeft : NaN;
+
 		if (surfacesDirty) {
 			surfacesDirty = false;
 			// (the panorama comes and goes with the home page, too)
@@ -357,9 +383,55 @@ export function startRain() {
 			s.top = r.top;
 			s.bottom = r.bottom;
 		}
+
+		visible.length = 0;
+		surfaceBuckets = [];
+		let maxShift = 0;
+		for (const s of surfaces) {
+			if (s.bottom <= originY || s.top >= bottom || s.right <= s.left) continue;
+			visible.push(s);
+			const shift = Math.abs(s.top - s.prevTop);
+			if (shift > maxShift) maxShift = shift;
+			const key = Math.floor(s.top / SURFACE_BUCKET_PX) + SURFACE_BUCKET_OFF;
+			if (!surfaceBuckets[key]) surfaceBuckets[key] = [];
+			surfaceBuckets[key].push(s);
+		}
+		fullSurfaceScan = maxShift > MAX_SURFACE_SHIFT;
 	};
 
-	// `amount` is the strength the card just took from the drop (0..ABSORB)
+	const updateSurfaces = (bottom: number) => {
+		const mustMeasure =
+			surfacesDirty ||
+			window.scrollY !== scrollAtMeasure ||
+			mustMeasureForPano() ||
+			document.documentElement.classList.contains("m-swapping") ||
+			seconds - lastMeasureAt > 0.75;
+		if (mustMeasure) measureSurfaces(bottom);
+	};
+
+	const mustMeasureForPano = () =>
+		pano ? pano.scrollLeft !== panoAtMeasure : false;
+
+	let splashBudget = MAX_SPLASHES_PER_FRAME;
+
+	// a drop against one card: the card takes its share, maybe a splash, and
+	// true comes back so the caller can re-bucket the drop
+	const hitSurface = (d: Drop, prevY: number, s: Surface): boolean => {
+		if (d.x < s.left || d.x > s.right) return false;
+		// position relative to the card's top edge, then and now; only
+		// crossing it counts, so a card sliding over a drop leaves it be
+		const before = prevY - s.prevTop;
+		const after = d.y - s.top;
+		if (before >= 0 || after < 0 || d.y > s.bottom) return false;
+		const lost = d.strength * ABSORB;
+		d.strength -= lost;
+		if (splashBudget > 0 && Math.random() < SPLASH_CHANCE) {
+			splashBudget--;
+			splash(d.x, s.top, lost, s);
+		}
+		return true;
+	};
+
 	const splash = (x: number, y: number, amount: number, surface: Surface) => {
 		const n = Math.max(1, Math.round((2 + Math.random() * 2) * amount * 2));
 		for (let i = 0; i < n && splashes.length < MAX_PARTICLES; i++) {
@@ -426,7 +498,7 @@ export function startRain() {
 		}
 		cleared = false;
 
-		updateSurfaces();
+		updateSurfaces(bottom);
 
 		// how far the panorama has panned since the last frame. Not a jump,
 		// though (its place being restored on the way back to the page):
@@ -441,12 +513,8 @@ export function startRain() {
 		// much rain after as before. (The same goes for one the wind carries
 		// off the far side: it's out of sight either way.)
 		const rightmost = leftmost + span;
-		visible.length = 0;
-		for (const s of surfaces) {
-			if (s.bottom > originY && s.top < bottom && s.right > s.left) visible.push(s);
-		}
 
-		let splashBudget = MAX_SPLASHES_PER_FRAME;
+		splashBudget = MAX_SPLASHES_PER_FRAME;
 		for (const d of drops) {
 			const prevY = d.y;
 			const dy = d.speed * dt;
@@ -455,20 +523,26 @@ export function startRain() {
 			if (d.x < leftmost) d.x += span;
 			else if (d.x >= rightmost) d.x -= span;
 
-			for (const s of visible) {
-				if (d.x < s.left || d.x > s.right) continue;
-				// position relative to the card's top edge, then and now; only
-				// crossing it counts, so a card sliding over a drop leaves it be
-				const before = prevY - s.prevTop;
-				const after = d.y - s.top;
-				if (before >= 0 || after < 0 || d.y > s.bottom) continue;
-				const lost = d.strength * ABSORB;
-				d.strength -= lost;
-				if (splashBudget > 0 && Math.random() < SPLASH_CHANCE) {
-					splashBudget--;
-					splash(d.x, s.top, lost, s);
+			// only the cards whose top edge this drop can cross this frame:
+			// the bucket it's in plus the ones around it, or (on the rare
+			// frame where something moved further than the buckets cover) all
+			// of them
+			let hit = false;
+			if (fullSurfaceScan) {
+				for (const s of visible) hit = hitSurface(d, prevY, s) || hit;
+			} else {
+				const lo =
+					Math.floor((Math.min(prevY, d.y) - MAX_SURFACE_SHIFT) / SURFACE_BUCKET_PX) +
+					SURFACE_BUCKET_OFF;
+				const hi =
+					Math.floor(Math.max(prevY, d.y) / SURFACE_BUCKET_PX) + SURFACE_BUCKET_OFF;
+				for (let b = lo; b <= hi; b++) {
+					const bucket = surfaceBuckets[b];
+					if (!bucket) continue;
+					for (const s of bucket) hit = hitSurface(d, prevY, s) || hit;
 				}
 			}
+			if (hit) d.bucket = bucketFor(d);
 
 			if (d.strength < MIN_STRENGTH || d.y - d.len > bottom) {
 				resetDrop(d, originY - Math.random() * 40);
@@ -567,20 +641,13 @@ export function startRain() {
 
 		ctx.lineWidth = 1;
 
-		// drops: bucket by alpha, then one path + stroke per bucket
-		for (let i = 0; i < drops.length; i++) {
-			const a = drops[i].alpha * drops[i].strength;
-			dropBucket[i] = Math.min(
-				ALPHA_STEPS - 1,
-				Math.floor((a / DROP_MAX_ALPHA) * ALPHA_STEPS)
-			);
-		}
+		// drops: bucket by alpha (kept up to date when the strength changes),
+		// then one path + stroke per bucket
 		for (let b = 0; b < ALPHA_STEPS; b++) {
 			ctx.globalAlpha = Math.min(1, ((b + 0.5) / ALPHA_STEPS) * DROP_MAX_ALPHA * lit);
 			ctx.beginPath();
-			for (let i = 0; i < drops.length; i++) {
-				if (dropBucket[i] !== b) continue;
-				const d = drops[i];
+			for (const d of drops) {
+				if (d.bucket !== b) continue;
 				ctx.moveTo(d.x - d.len * wind, d.y - d.len);
 				ctx.lineTo(d.x, d.y);
 			}
