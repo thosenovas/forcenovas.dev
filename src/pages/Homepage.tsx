@@ -354,8 +354,8 @@ function Homepage(this: FC) {
 						<div class="about-column">
 							<div class="about-text" data-m-feather data-m-fit>
 								<p>
-									hi! i'm a chill guy w/ blender ai engineering and computer 
-                                    engineering skills from minsk, belarus. love doing weird stuff
+									hi! i'm a chill guy w/ 3d art, ai engineering and computer
+									engineering skills from minsk, belarus. love doing weird stuff
 									and making things easier with code and ai. {" "}
 									<span class="weather-line" />
                                 </p>
@@ -411,54 +411,54 @@ function Homepage(this: FC) {
 						</PanoramaHeading>
 						<Tiles class="live-stack">
 							<LastFmCard />
-							<MastodonCard />
+							<SteamCard />
 							<SteamCard />
 							<GithubCard />
 						</Tiles>
 					</PanoramaSection>
 
-					<PanoramaSection class="projects-section" id="projects">
-						<PanoramaHeading>
-							<Link href="/projects">
-								(some) things i've made
-								<MoreArrow />
-							</Link>
-						</PanoramaHeading>
-						<Tiles class="projects-row">
-							{featuredProjects.map((project, i) => (
-								<ProjectTile
-									project={project}
-									w={i ? 2 : 4}
-									h={2}
-									pw={4}
-									ph={2}
-									eager
-								/>
-							))}
-							{recentProjects.map((project) => (
-								<ProjectTile
-									project={project}
-									w={1}
-									h={1}
-									pw={2}
-									ph={2}
-									small
-								/>
-							))}
-							<Tile
-								to="/projects"
-								color="accent"
-								class="projects-more"
-								w={2}
-								h={2}
-								pw={4}
-								ph={1}
-							>
-								<TileCount>{projects.length}</TileCount>
-								<TileLabel>all projects →</TileLabel>
-							</Tile>
-						</Tiles>
-					</PanoramaSection>
+					{/*<PanoramaSection class="projects-section" id="projects">*/} {/*will uncomment later, after some projects i guess??./}
+					{/*	<PanoramaHeading>*/}
+					{/*		<Link href="/projects">*/}
+					{/*			(some) things i've made*/}
+					{/*			<MoreArrow />*/}
+					{/*		</Link>*/}
+					{/*	</PanoramaHeading>*/}
+					{/*	<Tiles class="projects-row">*/}
+					{/*		{featuredProjects.map((project, i) => (*/}
+					{/*			<ProjectTile*/}
+					{/*				project={project}*/}
+					{/*				w={i ? 2 : 4}*/}
+					{/*				h={2}*/}
+					{/*				pw={4}*/}
+					{/*				ph={2}*/}
+					{/*				eager*/}
+					{/*			/>*/}
+					{/*		))}*/}
+					{/*		{recentProjects.map((project) => (*/}
+					{/*			<ProjectTile*/}
+					{/*				project={project}*/}
+					{/*				w={1}*/}
+					{/*				h={1}*/}
+					{/*				pw={2}*/}
+					{/*				ph={2}*/}
+					{/*				small*/}
+					{/*			/>*/}
+					{/*		))}*/}
+					{/*		<Tile*/}
+					{/*			to="/projects"*/}
+					{/*			color="accent"*/}
+					{/*			class="projects-more"*/}
+					{/*			w={2}*/}
+					{/*			h={2}*/}
+					{/*			pw={4}*/}
+					{/*			ph={1}*/}
+					{/*		>*/}
+					{/*			<TileCount>{projects.length}</TileCount>*/}
+					{/*			<TileLabel>all projects →</TileLabel>*/}
+					{/*		</Tile>*/}
+					{/*	</Tiles>*/}
+					{/*</PanoramaSection>*/}
 
 					<PanoramaSection class="contact-section" id="contact">
 						<PanoramaHeading class="more-heading" id="contact-me">

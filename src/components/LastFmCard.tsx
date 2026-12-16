@@ -37,7 +37,12 @@ type HistoryView =
 			more: "idle" | "loading" | "error"; // the next page
 	  };
 
-const REFRESH_MS = 60_000;
+// The card is a "now" tile: it polls the API rather than waiting for a
+// websocket, and every poll asks for uncached data (a cached answer is a
+// minute of Last.fm saying "now playing" about a track that ended). 30s is
+// about as often as Last.fm itself moves, and keeps the tile from lagging
+// a whole song behind.
+const REFRESH_MS = 30_000;
 // when a manual refresh returns to the latest track: halfway through the
 // refresh button's 0.7s spin (.livecard-refresh.spin), as it's turning fastest
 const REFRESH_JUMP_MS = 350;
@@ -2397,6 +2402,16 @@ function LastFmCard(this: FC) {
 
 	let ro: ResizeObserver | null = null;
 	let initialTimer = 0;
+	// the "4 minutes ago" line never changes with the data (only the track
+	// does), and showView skips re-renders that would say the same thing;
+	// tick it separately so it doesn't sit there saying "2 minutes ago"
+	// half an hour later
+	const tickWhen = () => {
+		const el = this.root?.querySelector<HTMLTimeElement>(
+			".lastfm-when time[datetime]"
+		);
+		if (el) el.textContent = ago(el.dateTime);
+	};
 	const refreshWhenVisible = () => {
 		if (
 			document.visibilityState === "visible" &&
@@ -2406,7 +2421,11 @@ function LastFmCard(this: FC) {
 			!(audio && !audio.paused) &&
 			!reverse
 		) {
-			load();
+			// uncached: the worker and the browser both hold an answer for
+			// half a minute, and that's exactly where a stale "now playing"
+			// comes from (the manual refresh got fresh data, the next poll
+			// brought the old copy back)
+			load(true);
 		}
 	};
 
@@ -2436,6 +2455,7 @@ function LastFmCard(this: FC) {
 
 		load();
 		const id = setInterval(() => {
+			tickWhen();
 			refreshWhenVisible();
 		}, REFRESH_MS);
 		document.addEventListener("visibilitychange", refreshWhenVisible);
@@ -2867,7 +2887,13 @@ function LastFmCard(this: FC) {
 												<span class="material-symbols" aria-hidden="true">
 													acute
 												</span>
-												{t.nowPlaying ? "now playing" : ago(t.playedAt!)}
+												{t.nowPlaying ? (
+													"now playing"
+												) : (
+													<time datetime={t.playedAt}>
+														{ago(t.playedAt!)}
+													</time>
+												)}
 											</p>
 										) : null}
 									</div>
