@@ -48,13 +48,17 @@ const latestPosts = blogPosts.slice(0, 3);
 // say how much is waiting there. The count of ways to get in touch is the
 // number of ContactCards in that section.
 const jumps = [
-	{
-		to: "projects",
-		icon: "construction",
-		label: "things i've made",
-		count: `${projects.length}`,
-		of: "projects",
-	},
+	...(projects.length
+		? [
+				{
+					to: "projects",
+					icon: "construction",
+					label: "things i've made",
+					count: `${projects.length}`,
+					of: "projects",
+				},
+			]
+		: []),
 	{
 		to: "contact",
 		icon: "email",
@@ -416,48 +420,52 @@ function Homepage(this: FC) {
 						</Tiles>
 					</PanoramaSection>
 
-					<PanoramaSection class="projects-section" id="projects">
-						<PanoramaHeading>
-							<Link href="/projects">
-								(some) things i've made
-								<MoreArrow />
-							</Link>
-						</PanoramaHeading>
-						<Tiles class="projects-row">
-							{featuredProjects.map((project, i) => (
-								<ProjectTile
-									project={project}
-									w={i ? 2 : 4}
+					{projects.length > 0 ? (
+						<PanoramaSection class="projects-section" id="projects">
+							<PanoramaHeading>
+								<Link href="/projects">
+									(some) things i've made
+									<MoreArrow />
+								</Link>
+							</PanoramaHeading>
+							<Tiles class="projects-row">
+								{featuredProjects.map((project, i) => (
+									<ProjectTile
+										project={project}
+										w={i ? 2 : 4}
+										h={2}
+										pw={4}
+										ph={2}
+										eager
+									/>
+								))}
+								{recentProjects.map((project) => (
+									<ProjectTile
+										project={project}
+										w={1}
+										h={1}
+										pw={2}
+										ph={2}
+										small
+									/>
+								))}
+								<Tile
+									to="/projects"
+									color="accent"
+									class="projects-more"
+									w={2}
 									h={2}
 									pw={4}
-									ph={2}
-									eager
-								/>
-							))}
-							{recentProjects.map((project) => (
-								<ProjectTile
-									project={project}
-									w={1}
-									h={1}
-									pw={2}
-									ph={2}
-									small
-								/>
-							))}
-							<Tile
-								to="/projects"
-								color="accent"
-								class="projects-more"
-								w={2}
-								h={2}
-								pw={4}
-								ph={1}
-							>
-								<TileCount>{projects.length}</TileCount>
-								<TileLabel>all projects →</TileLabel>
-							</Tile>
-						</Tiles>
-					</PanoramaSection>
+									ph={1}
+								>
+									<TileCount>{projects.length}</TileCount>
+									<TileLabel>all projects →</TileLabel>
+								</Tile>
+							</Tiles>
+						</PanoramaSection>
+					) : (
+						false
+					)}
 
 					<PanoramaSection class="contact-section" id="contact">
 						<PanoramaHeading class="more-heading" id="contact-me">

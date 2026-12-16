@@ -29,22 +29,28 @@ function ProjectList(this: FC) {
 							utilities, experiments, and explorations.
 						</p>
 					</PageHeader>
-					<Tiles as="section" class="projects-group" data-m-content>
-						{orderedProjects.map((project, index) =>
-							project.featured ? (
-								<ProjectTile
-									project={project}
-									w={4}
-									h={2}
-									pw={4}
-									ph={2}
-									eager={index < 3}
-								/>
-							) : (
-								<ProjectTile project={project} w={2} h={1} pw={2} ph={2} />
-							)
-						)}
-					</Tiles>
+					{orderedProjects.length > 0 ? (
+						<Tiles as="section" class="projects-group" data-m-content>
+							{orderedProjects.map((project, index) =>
+								project.featured ? (
+									<ProjectTile
+										project={project}
+										w={4}
+										h={2}
+										pw={4}
+										ph={2}
+										eager={index < 3}
+									/>
+								) : (
+									<ProjectTile project={project} w={2} h={1} pw={2} ph={2} />
+								)
+							)}
+						</Tiles>
+					) : (
+						<p data-m-content data-m-feather>
+							no projects here yet — check back soon.
+						</p>
+					)}
 				</div>
 				<div data-m-content>
 					<Footer />
