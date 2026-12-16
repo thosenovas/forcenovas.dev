@@ -1,8 +1,8 @@
-# test.forcenovas.dev — static site (forcenovas.dev test deployment).
-# Caddy obtains and renews the TLS certificate automatically once DNS
-# points at this host and ports 80/443 are open.
+# Static site behind an nginx reverse proxy (test.forcenovas.dev).
+# nginx terminates TLS (certbot) and proxies HTTP to this container on
+# 127.0.0.1:8080; Caddy only serves plain HTTP on :80 inside the network.
 
-test.forcenovas.dev {
+:80 {
 	root * /usr/share/caddy
 	encode zstd gzip
 
