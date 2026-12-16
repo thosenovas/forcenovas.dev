@@ -21,7 +21,11 @@ services:
       target: dev
     image: forcenovas.dev:dev
     restart: unless-stopped
+    # dev server only: never publish it on a public interface (it runs as
+    # root and vite's dev server must not be reachable from outside).
+    # reach it from outside through an SSH tunnel instead:
+    #   ssh -L 5173:localhost:5173 you@server
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     environment:
       - NODE_ENV=development
