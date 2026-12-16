@@ -10,7 +10,8 @@ import { wsrvPicture } from "./WsrvPicture";
 // fallback, so there's no point asking more often than this
 const REFRESH_MS = 60_000;
 
-const PROFILE_FALLBACK = "https://steamcommunity.com";
+const PROFILE_FALLBACK =
+	"https://steamcommunity.com/profiles/76561199401549352/";
 
 // 3.2, 16.4, 2,508: a tenth where there's something after the point, none
 // where there isn't (the site is in English, so the thousands are commas)

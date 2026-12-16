@@ -360,7 +360,7 @@ function Homepage(this: FC) {
 									<span class="weather-line" />
                                 </p>
 								<p>
-									actually at this moment i only know js, c and python, but actually i want
+									at this moment i only know js, c and python, but actually i want
 									to learn cpp or java at summer
 								</p>
 								<p>
