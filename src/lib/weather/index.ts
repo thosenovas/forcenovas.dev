@@ -1,6 +1,6 @@
-// The weather over the page: Minsk's, as OpenWeather has it (or Open-Meteo,
-// when there's no key: scripts/fetch-weather.mjs), and what that makes of the
-// background.
+// The weather over the page: Minsk's, as the API worker's /v1/weather has it
+// (OpenWeather with a key, or Open-Meteo when there's none), and what that
+// makes of the background.
 //
 // Everything that draws the background reads one thing from here, the
 // Scene: how much rain, snow or ice is coming down and at what slant, how

@@ -1,10 +1,10 @@
 name: Live data (Steam)
 
-# The fallback copy of the Steam tile's data: the site reads the file in
-# forcenovas/steam-live first (see LIVE_REPO in src/lib/steam.ts), and this
-# repository's own copy is what it falls back to when that can't be reached.
-# So this one runs rarely: often enough to be a sane answer, not so often
-# that it's a commit every half hour in a repository that rebuilds Pages.
+# The fallback copy of the Steam tile's data. The site reads the live tile
+# from the API worker (workers/src/steam.ts) and falls back to this file
+# (public/live/steam.json, see src/lib/steam.ts) when the worker can't be
+# reached. So this one runs rarely: often enough to be a sane answer, not so
+# often that it's a commit every half hour in a repository that rebuilds Pages.
 
 on:
   schedule:

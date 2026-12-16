@@ -1,13 +1,11 @@
 // Steam's live tile: the hours of the past two weeks and the games they went
 // into. Steam's profile XML has no CORS headers and the site is static, so
-// the page can't ask Steam itself: a workflow fetches it (scripts/fetch-steam.mjs)
-// and leaves the answer in a file the page reads.
+// the page can't ask Steam itself: the API worker (workers/src/steam.ts)
+// fetches it and serves the same JSON the old workflow wrote to
+// public/live/steam.json.
 //
-// That file lives in a repository of its own (see LIVE_REPO), refreshed every
-// five minutes, so the commits don't pile up in this one and Pages isn't
-// rebuilt for each: raw files come with CORS open. The copy this repository
-// builds with (/live/steam.json, .github/workflows/live.yml) is the fallback
-// for when that repository can't be reached.
+// The copy this repository builds with (/live/steam.json) is the fallback
+// for when the worker can't be reached.
 
 export interface SteamGame {
 	appId: number | null;
@@ -48,10 +46,10 @@ export interface SteamLive {
 	recent: SteamGame[];
 }
 
-// the data repository, and the file in it
-const LIVE_REPO = "thosenovas/steam-live";
-const REMOTE = `https://raw.githubusercontent.com/${LIVE_REPO}/main/steam.json`;
-// the copy this site builds with, for when the repository above doesn't answer
+import { SITE_API_BASE } from "./siteapi";
+
+// the worker endpoint, and the local fallback this site builds with
+const REMOTE = `${SITE_API_BASE}/v1/steam`;
 const LOCAL = "/live/steam.json";
 
 const readJson = async (

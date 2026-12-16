@@ -17,7 +17,7 @@ import {
 	placeSlider,
 	runProgressBar,
 } from "metro-dreamland";
-import { AppleMusicWordmark, LastFmIcon } from "./SocialIcons";
+import { AppleMusicWordmark, LastFmIcon, SpotifyWordmark } from "./SocialIcons";
 import { wsrvPicture } from "./WsrvPicture";
 
 type View =
@@ -43,11 +43,11 @@ const REFRESH_MS = 60_000;
 const REFRESH_JUMP_MS = 350;
 const HISTORY_SIZE = 3; // the first page: what fits the card
 const HISTORY_PAGE = 10; // each page after that, while scrolling
-const PROFILE_URL = "https://www.last.fm/user/bmbrfsh";
+const PROFILE_URL = "https://www.last.fm/user/forcenovas";
 const DRIVER_URL = "https://driver.dev";
 // TODO: false once the layout's settled: then the credit shows only while
 // the data is coming through Driver (siteapi's Last.fm fallback)
-const ALWAYS_CREDIT_DRIVER = true;
+const ALWAYS_CREDIT_DRIVER = false;
 
 // a history entry in the card's full layout, with its stats (duration,
 // play counts...) once /v1/lastfm/track has them
@@ -333,6 +333,38 @@ function paletteGradient(palette: Lab[], n: number): string[] {
 		);
 	}
 	return out;
+}
+
+// A deep, modestly vivid version of the palette for the tile itself. The
+// card stays a Last.fm-red tile and only takes a hint of this (style.css
+// mixes it in), so the white ink keeps its contrast whatever the cover is.
+function tileTint(palette: Lab[]): string | null {
+	if (!palette.length) return null;
+	let L = 0;
+	let a = 0;
+	let b = 0;
+	let weight = 0;
+	for (const [l, aa, bb] of palette) {
+		// vivid clusters say more about the cover than big grey areas
+		const w = 1 + Math.min(3, Math.hypot(aa, bb) / 0.05);
+		L += l * w;
+		a += aa * w;
+		b += bb * w;
+		weight += w;
+	}
+	L /= weight;
+	a /= weight;
+	b /= weight;
+	const chroma = Math.hypot(a, b);
+	// keep the hue, lift the chroma enough for the mix to show, and pin the
+	// lightness to a tile-sized range
+	const boost = chroma < 0.02 ? 1 : Math.min(2.4, 0.14 / chroma);
+	const tint: Lab = [
+		Math.min(0.48, Math.max(0.28, L * 0.4 + 0.16)),
+		a * boost,
+		b * boost,
+	];
+	return oklabToRgb(tint);
 }
 
 // The art comes through wsrv.nl (CORS-enabled), which can hand over a tiny
@@ -1247,8 +1279,10 @@ function LastFmCard(this: FC) {
 			const res = await fetch(url, { signal: fetchAbort?.signal });
 			if (!res.ok) throw new Error(`preview ${res.status}`);
 			const bytes = await res.arrayBuffer();
-			// blob first: decoding detaches the buffer
-			const src = URL.createObjectURL(new Blob([bytes], { type: "audio/mp4" }));
+			// blob first: decoding detaches the buffer. The type comes from the
+			// response: Apple serves m4a, Deezer (the worker's fallback) mp3.
+			const type = res.headers.get("content-type") || "audio/mp4";
+			const src = URL.createObjectURL(new Blob([bytes], { type }));
 			blobUrls.push(src);
 			let duration = 30;
 			try {
@@ -1280,6 +1314,8 @@ function LastFmCard(this: FC) {
 	// art URL -> one colour per bar (empty when the art couldn't be read:
 	// the waveform just keeps its default colours)
 	const palettes = new Map<string, string[]>();
+	// art URL -> the colour the tile itself leans towards (see tileTint)
+	const tints = new Map<string, string>();
 	const paletteLoads = new Set<string>();
 
 	const loadPalette = (art: string) => {
@@ -1302,15 +1338,25 @@ function LastFmCard(this: FC) {
 					art,
 					palette.length ? paletteGradient(palette, WAVE_BARS) : []
 				);
+				const tint = tileTint(palette);
+				if (tint) tints.set(art, tint);
 			})
 			.catch(() => palettes.set(art, [])) // no CORS / broken image
 			.finally(() => syncPlayer());
 	};
 
-	// colour each bar (all three rows) once its card's palette is in
+	// colour each bar (all three rows) and tint the tile once its card's
+	// palette is in (or back to the plain Last.fm red when there's no art)
 	const applyPalette = (el: HTMLElement) => {
 		const art = el.dataset.art;
 		const colors = art ? palettes.get(art) : undefined;
+		const card = el.closest<HTMLElement>(".lastfm-card");
+		const tint = art ? tints.get(art) : undefined;
+		if (card && card.dataset.tint !== (tint || "")) {
+			card.dataset.tint = tint || "";
+			if (tint) card.style.setProperty("--cover-tint", tint);
+			else card.style.removeProperty("--cover-tint");
+		}
 		if (!colors?.length || el.dataset.palette === art) return;
 		el.dataset.palette = art;
 		for (const layer of el.querySelectorAll(".lastfm-wave-bars")) {
@@ -2460,7 +2506,7 @@ function LastFmCard(this: FC) {
 		};
 	};
 
-	const fallbackUrl = "https://www.last.fm/user/bmbrfsh";
+	const fallbackUrl = "https://www.last.fm/user/forcenovas";
 
 	return (
 		<div
@@ -2575,6 +2621,13 @@ function LastFmCard(this: FC) {
 							t.loved;
 						const am = t.appleMusic;
 						const previewUrl = am?.previewUrl ?? null;
+						// no Spotify lookup (it needs OAuth), so the button opens
+						// Spotify's search for the same artist and track
+						const spotifyUrl =
+							t.artist && t.name
+								? "https://open.spotify.com/search/" +
+									encodeURIComponent(`${t.artist} ${t.name}`)
+								: null;
 						// starts empty (or real, if already decoded); syncPlayer moves it
 						// through loading / real / placeholder from there
 						const known = previewUrl ? realPeaks.get(previewUrl) : undefined;
@@ -2692,16 +2745,31 @@ function LastFmCard(this: FC) {
 										</span>
 									</div>
 								</div>
-								{am?.url ? (
-									<a
-										class="lastfm-am-link"
-										href={am.url}
-										target="_blank"
-										title="listen on apple music"
-										aria-label="listen on apple music"
-									>
-										<AppleMusicWordmark />
-									</a>
+								{am?.url || spotifyUrl ? (
+									<div class="lastfm-listen">
+										{spotifyUrl ? (
+											<a
+												class="lastfm-listen-link lastfm-spotify"
+												href={spotifyUrl}
+												target="_blank"
+												title="listen on spotify"
+												aria-label="listen on spotify"
+											>
+												<SpotifyWordmark />
+											</a>
+										) : null}
+										{am?.url ? (
+											<a
+												class="lastfm-listen-link lastfm-am-link"
+												href={am.url}
+												target="_blank"
+												title="listen on apple music"
+												aria-label="listen on apple music"
+											>
+												<AppleMusicWordmark />
+											</a>
+										) : null}
+									</div>
 								) : null}
 							</div>
 						) : null;
@@ -3578,9 +3646,9 @@ LastFmCard.style = css`
 
 	/* On a phone the tile isn't wide enough for all five in a row, and
 	   it was the scrubber that gave way, down to nothing. So two rows:
-	   play, scrubber, time; then the volume under play and the Apple
-	   Music mark at the far end. (And on one on its side, where the tile
-	   is half the screen wide.) */
+	   play, scrubber, time; then the volume under play and the listen
+	   links at the far end. (And on one on its side, where the tile is
+	   half the screen wide.) */
 	@media (max-width: 27rem),
 		(min-width: 30rem) and (max-width: 52rem) and (max-height: 35.99rem) {
 		.lastfm-player {
@@ -3593,7 +3661,7 @@ LastFmCard.style = css`
 			justify-self: start;
 		}
 
-		.lastfm-am-link {
+		.lastfm-listen {
 			grid-column: 3;
 			justify-self: end;
 		}
@@ -3715,7 +3783,17 @@ LastFmCard.style = css`
 		width: 9rem;
 	}
 
-	.lastfm-am-link {
+	/* Spotify over Apple Music, stacked in the player's last column (the
+	   gap keeps the two wordmarks well clear of one another) */
+	.lastfm-listen {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		justify-self: end;
+		gap: 0.75rem;
+	}
+
+	.lastfm-listen-link {
 		display: inline-grid;
 		place-items: center;
 		color: var(--subtext2);
@@ -3723,15 +3801,21 @@ LastFmCard.style = css`
 		transition: color 0.15s ease;
 	}
 
-	.lastfm-am-link:hover {
+	.lastfm-listen-link:hover {
 		color: var(--supertext);
+	}
+
+	/* Spotify's box is 3.327:1, Apple's 5.333:1, so at the same font-size
+	   its wordmark would be much smaller. 1.28rem makes it as wide as
+	   Apple's (both ~68px), which balances the pair. */
+	.lastfm-spotify {
+		font-size: 1.28rem;
 	}
 
 	/* sizes the wordmark (it's 1em tall); kept above Apple's 12px minimum
 	   for their small badge */
 	.lastfm-am-link {
 		font-size: 0.8rem;
-		margin-left: 0.15rem;
 	}
 
 	/* The wordmark's lettering sits low in its box, so centring the box

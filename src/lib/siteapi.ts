@@ -1,8 +1,8 @@
-// client for siteapi (https://github.com/.../siteapi)
-// proxies last.fm + mastodon. CORS is wildcard so calling from the browser is fine.
+// client for the site's own API worker (workers/ in this repository).
+// proxies last.fm, mastodon, github, steam, weather and telegram. CORS is
+// wildcard so calling from the browser is fine.
 
-const SITE_API_BASE =
-	"https://siteapi.bomberfish-industries.workers.dev";
+export const SITE_API_BASE = "https://api.forcenovas.dev";
 
 export interface LastfmProfile {
 	totalScrobbles: number | null;
@@ -262,13 +262,12 @@ export const getGithub = (signal?: AbortSignal, cacheBust?: boolean) =>
 		cacheBust
 	);
 
-// ---- weather (Minsk, by way of the live data repository) ----
+// ---- weather (Minsk, by way of the API worker) ----
 //
-// OpenWeather has no CORS headers worth trusting with a key, and the site is
-// static, so a workflow fetches it (scripts/fetch-weather.mjs) and leaves the
-// answer in a repository of its own, refreshed every hour: raw files come
-// with CORS open. The copy this repository builds with (/live/weather.json,
-// .github/workflows/live.yml) is the fallback for when that can't be reached.
+// The worker (/v1/weather) fetches OpenWeather (if a key is configured) or
+// Open-Meteo and normalises the answer to this shape. The copy this
+// repository builds with (/live/weather.json) is the fallback for when the
+// worker can't be reached.
 
 export type WeatherKind =
 	| "clear"
@@ -364,10 +363,9 @@ export interface WeatherClouds {
 	raw: string | null;
 }
 
-// the data repository, and the file in it (see the top of this section)
-const LIVE_WEATHER_REPO = "thosenovas/steam-live";
-const WEATHER_REMOTE = `https://raw.githubusercontent.com/${LIVE_WEATHER_REPO}/main/weather.json`;
-// the copy this site builds with, for when the repository above doesn't answer
+// the worker's weather endpoint; the copy this site builds with is the
+// fallback for when the worker can't be reached
+const WEATHER_REMOTE = `${SITE_API_BASE}/v1/weather`;
 const WEATHER_LOCAL = "/live/weather.json";
 
 const readWeather = async (
