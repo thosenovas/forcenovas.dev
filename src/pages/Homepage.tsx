@@ -7,7 +7,7 @@ import SteamCard from "../components/SteamCard";
 import GithubCard from "../components/GithubCard";
 // import MastodonCard from "../components/MastodonCard";
 import { EmailIcon, DiscordIcon, TelegramIcon } from "../components/SocialIcons";
-// import ProjectTile from "../components/ProjectTile";
+import ProjectTile from "../components/ProjectTile";
 import {
 	Link,
 	Panorama,
@@ -416,48 +416,48 @@ function Homepage(this: FC) {
 						</Tiles>
 					</PanoramaSection>
 
-					{/*<PanoramaSection class="projects-section" id="projects">*/} {/*will uncomment later, after some projects i guess??./}
-					{/*	<PanoramaHeading>*/}
-					{/*		<Link href="/projects">*/}
-					{/*			(some) things i've made*/}
-					{/*			<MoreArrow />*/}
-					{/*		</Link>*/}
-					{/*	</PanoramaHeading>*/}
-					{/*	<Tiles class="projects-row">*/}
-					{/*		{featuredProjects.map((project, i) => (*/}
-					{/*			<ProjectTile*/}
-					{/*				project={project}*/}
-					{/*				w={i ? 2 : 4}*/}
-					{/*				h={2}*/}
-					{/*				pw={4}*/}
-					{/*				ph={2}*/}
-					{/*				eager*/}
-					{/*			/>*/}
-					{/*		))}*/}
-					{/*		{recentProjects.map((project) => (*/}
-					{/*			<ProjectTile*/}
-					{/*				project={project}*/}
-					{/*				w={1}*/}
-					{/*				h={1}*/}
-					{/*				pw={2}*/}
-					{/*				ph={2}*/}
-					{/*				small*/}
-					{/*			/>*/}
-					{/*		))}*/}
-					{/*		<Tile*/}
-					{/*			to="/projects"*/}
-					{/*			color="accent"*/}
-					{/*			class="projects-more"*/}
-					{/*			w={2}*/}
-					{/*			h={2}*/}
-					{/*			pw={4}*/}
-					{/*			ph={1}*/}
-					{/*		>*/}
-					{/*			<TileCount>{projects.length}</TileCount>*/}
-					{/*			<TileLabel>all projects →</TileLabel>*/}
-					{/*		</Tile>*/}
-					{/*	</Tiles>*/}
-					{/*</PanoramaSection>*/}
+					<PanoramaSection class="projects-section" id="projects">
+						<PanoramaHeading>
+							<Link href="/projects">
+								(some) things i've made
+								<MoreArrow />
+							</Link>
+						</PanoramaHeading>
+						<Tiles class="projects-row">
+							{featuredProjects.map((project, i) => (
+								<ProjectTile
+									project={project}
+									w={i ? 2 : 4}
+									h={2}
+									pw={4}
+									ph={2}
+									eager
+								/>
+							))}
+							{recentProjects.map((project) => (
+								<ProjectTile
+									project={project}
+									w={1}
+									h={1}
+									pw={2}
+									ph={2}
+									small
+								/>
+							))}
+							<Tile
+								to="/projects"
+								color="accent"
+								class="projects-more"
+								w={2}
+								h={2}
+								pw={4}
+								ph={1}
+							>
+								<TileCount>{projects.length}</TileCount>
+								<TileLabel>all projects →</TileLabel>
+							</Tile>
+						</Tiles>
+					</PanoramaSection>
 
 					<PanoramaSection class="contact-section" id="contact">
 						<PanoramaHeading class="more-heading" id="contact-me">
