@@ -5,9 +5,9 @@ import ContactCard from "../components/ContactCard";
 import LastFmCard from "../components/LastFmCard";
 import SteamCard from "../components/SteamCard";
 import GithubCard from "../components/GithubCard";
-import MastodonCard from "../components/MastodonCard";
+// import MastodonCard from "../components/MastodonCard";
 import { EmailIcon, DiscordIcon, TelegramIcon } from "../components/SocialIcons";
-import ProjectTile from "../components/ProjectTile";
+// import ProjectTile from "../components/ProjectTile";
 import {
 	Link,
 	Panorama,
@@ -411,7 +411,6 @@ function Homepage(this: FC) {
 						</PanoramaHeading>
 						<Tiles class="live-stack">
 							<LastFmCard />
-							<SteamCard />
 							<SteamCard />
 							<GithubCard />
 						</Tiles>
