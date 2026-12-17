@@ -1,7 +1,6 @@
 # Static site behind an nginx reverse proxy (test.forcenovas.dev).
 # nginx terminates TLS (certbot) and proxies HTTP to this container on
-# 127.0.0.1:8080; Caddy only serves plain HTTP on :80 inside the network.
-
+# 127.0.0.1:8080
 :80 {
 	root * /usr/share/caddy
 	encode zstd gzip

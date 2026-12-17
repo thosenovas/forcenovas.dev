@@ -1,19 +1,12 @@
 # forcenovas.dev dev environment: vite dev server on 5173, published to the host.
 #
-#   docker compose up --build
-#   → http://localhost:5173 (vite dev server, host: true)
+#   git pull
+#   cd ..
+#   docker compose pull
+#   docker compose up -d
 #
-# The production image (caddy, static build) is built by CI and pulled from
-# GHCR; see .github/workflows/docker.yml. For a production-ish local run:
-#   docker build --target caddy -t forcenovas.dev:prod .
-#   docker run -p 80:80 -p 443:443 -p 443:443/udp forcenovas.dev:prod
-#
-# For live-edit hacking, mount the source over the image (note: node_modules
-# in the image is then hidden by nothing — keep the paths read/write):
-#   volumes:
-#     - ./src:/app/src
-#     - ./public:/app/public
-
+# or (for powerful servers and compiling by yourself)
+#   git pull && docker compose up -d --build
 services:
   web:
     build:
@@ -21,11 +14,8 @@ services:
       target: dev
     image: forcenovas.dev:dev
     restart: unless-stopped
-    # dev server only: never publish it on a public interface (it runs as
-    # root and vite's dev server must not be reachable from outside).
-    # reach it from outside through an SSH tunnel instead:
-    #   ssh -L 5173:localhost:5173 you@server
     ports:
       - "127.0.0.1:5173:5173"
     environment:
       - NODE_ENV=development
+# for localhost use ./localhost.sh

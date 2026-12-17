@@ -25,11 +25,8 @@ CMD ["pnpm", "dev"]
 
 FROM node:24-alpine AS build
 WORKDIR /app
-# never ask questions in a non-interactive build (pnpm purge confirms etc.)
 ENV CI=true
-# git is not in the alpine base image; needed to fetch the submodules
 RUN apk add --no-cache git
-# pnpm via corepack, pinned to the version in package.json
 RUN corepack enable && corepack prepare pnpm@10.12.4 --activate
 # the whole repo (node_modules excluded via .dockerignore; the .git
 # directory is needed both for the commit hash at build time and for

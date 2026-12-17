@@ -13,7 +13,7 @@ function BlogList(this: FC) {
 	let lastYear = "";
 	return (
 		<Page kind="pivot">
-			<title>blog – bomberfish.ca</title>
+			<title>blog – forcenovas.dev</title>
 			<div class="layout-container">
 				<SiteNav active="blog" />
 				<div class="main-content">
