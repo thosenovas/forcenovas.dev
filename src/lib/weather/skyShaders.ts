@@ -433,7 +433,10 @@ fn volAt(p: vec2f, h: f32, fine: bool) -> f32 {
 	let worn = 0.045 + 0.1 * puff * smoothstep(0.05, 0.5, hn) + 0.04 * u.drift.z;
 	// (nowhere near a cloud: no noise could make one of it)
 	let mass = 0.5 + (coarse.r - 0.5) * 0.84;
-	if (hn >= 1.0 || (mass + lumpy * 0.5 + 0.1 + worn < edge + lift && full <= 0.0)) { return 0.0; }
+	// (the most the noise still to come could add: the fine pass's wear is
+	// worth 0.89 of it, and only the fine pass has it)
+	let slack = lumpy * 0.5 + 0.095 + select(0.0, 0.89 * worn, fine);
+	if (hn >= 1.0 || (mass + slack < edge + lift && full <= 0.0)) { return 0.0; }
 
 	// the 3D noise, at the scale of the cloud's shapes, drifted up through
 	// slowly (which is how a cloud changes as it goes)
@@ -443,6 +446,8 @@ fn volAt(p: vec2f, h: f32, fine: bool) -> f32 {
 	let lumps = noise.r;
 	var n = mass + lumpy * (lumps - 0.5) + 0.18 * (noise.g - 0.47);
 	if (fine) {
+		// (nowhere near a cloud even at its lumpiest: no need to ask the finer noise)
+		if (full <= 0.0 && n + 0.89 * worn < edge + lift) { return 0.0; }
 		// billows eating in from above (a cauliflower's), wisps trailing below
 		let wear = textureSampleLevel(tex3, noiseS, at3 * 3.1 + vec3f(0.0, u.view.z * 0.011, 0.0), max(0.0, gLod3 + 1.63)).gb;
 		let billows = 0.65 * wear.x + 0.35 * wear.y;
@@ -567,6 +572,8 @@ const CLOUD_BEGIN = /* wgsl */ `
 `;
 
 const CLOUD_END_WGSL = /* wgsl */ `
+		// (what the low cloud hides is no use working out)
+		if (acc.a < 0.995) {
 		// ---- the middle level ----
 		let mid = midAt(c) * clear;
 		if (mid > 0.0) {
@@ -605,6 +612,7 @@ const CLOUD_END_WGSL = /* wgsl */ `
 			// (the highest cloud is the last the sun leaves and the first it finds)
 			ice += u.glow.rgb * (0.21 + 0.94 * towards) * (0.38 + 1.12 * q.y);
 			under(&acc, ice, wisp * (0.52 - 0.14 * twilight));
+		}
 		}
 	}
 

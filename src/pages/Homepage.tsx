@@ -102,7 +102,7 @@ function MoreArrow(this: FC) {
 // group of tiles, panning sideways. On a phone it's a phone's start
 // screen: the same sections one under another, scrolling down.
 function Homepage(this: FC) {
-	// What time it is in Waterloo and what it's doing there, at the end of
+	// What time it is in Minsk and what it's doing there, at the end of
 	// whoami's first paragraph: the time to the second, its colons blinking
 	// with the seconds; then a link that says "doing this" (the sky behind
 	// the page is the weather), and once Environment Canada's been heard
@@ -149,7 +149,7 @@ function Homepage(this: FC) {
 				? words
 				: `${Math.round(now.temperature)}° ${joiner} ${words}`;
 	};
-	// The clock: Waterloo's time (whoever's reading), on the 24-hour clock,
+	// The clock: Minsk's time (whoever's reading), on the 24-hour clock,
 	// written out again at the turn of every second. Its colons blink in step with the seconds
 	// (lit for the first half of each, a CSS animation started on the
 	// second), and stay lit for anyone who's asked for less motion.
@@ -220,10 +220,10 @@ function Homepage(this: FC) {
 		tile.querySelector(".tile-count")!.textContent =
 			temperature == null ? "" : `${Math.round(temperature)}°`;
 		const words = sky.condition?.toLowerCase();
-		tile.querySelector(".tile-label")!.textContent = words || "waterloo";
+		tile.querySelector(".tile-label")!.textContent = words || "minsk";
 		tile.setAttribute(
 			"aria-label",
-			`the weather in waterloo${words ? `: ${words}` : ""}`
+			`the weather in minsk${words ? `: ${words}` : ""}`
 		);
 	};
 	this.cx.mount = () => {

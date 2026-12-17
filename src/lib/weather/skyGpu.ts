@@ -22,6 +22,9 @@
 //   - A frame is one buffer of numbers written and one list of commands
 //     sent: the bind groups, the pass descriptions and the buffers are all
 //     made once and used again.
+//   - A settled sky's cloud changes slowly: its pass runs every other
+//     frame, while the composite (which lays it in with the sharp sky)
+//     still runs every frame.
 //   - Where the card can time its own work, the cloud's picture shrinks if
 //     frames are taking too long (govern).
 
@@ -422,6 +425,10 @@ export async function createGpuSky(device: GPUDevice, level: GpuSkyLevel, colorS
 	let turn = 0; // which of the pair is this frame's
 	let built = 0; // frames laid into the cloud's picture since it was last started afresh
 	let count = 0; // frames drawn, ever
+	let cloudCount = 0; // cloud passes drawn, ever (which jitter sample to use)
+	let cloudParity = 0; // paces the cloud pass once the sky has settled
+	let sinceCloud = 0; // seconds since the cloud was last drawn
+	let flashCool = 0; // draws left to keep the cloud pass at full rate after lightning
 	let dead = false;
 
 	const group = (layout: GPUBindGroupLayout, views: GPUTextureView[]) =>
@@ -461,13 +468,16 @@ export async function createGpuSky(device: GPUDevice, level: GpuSkyLevel, colorS
 			});
 			device.queue.writeBuffer(catalogue, 0, list);
 		}
-		if (starlight?.width !== sw || starlight.height !== sh) {
+		let starNew = false;
+		if (!starlight || starlight.width !== sw || starlight.height !== sh) {
 			starlight?.destroy();
 			starlight = picture("starlight", sw, sh, "rgba16float");
 			starAttachment.view = starlight.createView();
-		} else if (w === cloudW && h === cloudH && rw === raysW && rh === raysH) return;
+			starNew = true;
+		}
 		// A new star map shouldn't discard the cloud history below it.
-		if (w !== cloudW || h !== cloudH || rw !== raysW || rh !== raysH) {
+		const resized = w !== cloudW || h !== cloudH || rw !== raysW || rh !== raysH;
+		if (resized) {
 			for (const t of [...clouds, ...flashes]) t.destroy();
 			rays?.destroy();
 			cloudW = w;
@@ -487,9 +497,13 @@ export async function createGpuSky(device: GPUDevice, level: GpuSkyLevel, colorS
 			raysGroups = [0, 1].map((i) => group(raysLayout, [cloudViews[i]]));
 			built = 0;
 		}
-		compositeGroups = [0, 1].map((i) =>
-			group(compositeLayout, [cloudViews[i], flashViews[i], probeView, raysView!, starAttachment.view as GPUTextureView])
-		);
+		// (the star map is in the composite's bind group too, so a new one,
+		// even without a resize, needs the groups made again)
+		if (resized || starNew) {
+			compositeGroups = [0, 1].map((i) =>
+				group(compositeLayout, [cloudViews[i], flashViews[i], probeView, raysView!, starAttachment.view as GPUTextureView])
+			);
+		}
 	};
 
 	// ---- the card's own account of how long it's taking ----
@@ -585,16 +599,29 @@ export async function createGpuSky(device: GPUDevice, level: GpuSkyLevel, colorS
 			if (!any) built = 0;
 			const marching = any && f.cloudInView;
 
+			// A settled sky's cloud moves too slowly to tell 15 from 30 draws a
+			// second, so its pass runs every other frame. Everything that's
+			// changing (a transition, the first frames of a new sky, reduced
+			// motion building its still, lightning and its afterglow) runs
+			// every frame.
+			if (f.flashLevel > 0) flashCool = 12;
+			else if (flashCool > 0) flashCool--;
+			const settled = !f.still && !f.changing && built >= 8 && flashCool <= 0;
+			const cloudRan = marching && (!settled || (cloudParity++ & 1) === 0);
+			if (!marching) sinceCloud = 0;
+			else sinceCloud += f.dt;
+
 			// How much of this frame goes into the cloud's picture. Enough that
 			// it keeps up with the cloud as it moves, and no more, so that it's
 			// many frames deep; all of it when there's nothing there yet, and
 			// an even share of each frame while it's being built up from
 			// nothing; and most of it while the sky's changing under it.
 			const keeps = f.changing ? 0.12 : 0.19 - 0.10 * nums.windy;
-			let share = f.still ? 0 : 1 - Math.exp(-f.dt / keeps);
+			let share = f.still ? 0 : 1 - Math.exp(-sinceCloud / keeps);
 			if (f.still && f.changing) built = 0;
 			share = Math.max(share, 1 / (built + 1));
-			const jitter = JITTER[count % JITTER.length];
+			if (cloudRan) sinceCloud = 0;
+			const jitter = JITTER[cloudCount % JITTER.length];
 
 			const winW = f.winW;
 			const winH = f.winH;
@@ -634,7 +661,7 @@ export async function createGpuSky(device: GPUDevice, level: GpuSkyLevel, colorS
 			u[11] = share;
 			u[12] = jitter[0];
 			u[13] = jitter[1];
-			u[14] = (count * 0.61803399) % 1;
+			u[14] = (cloudCount * 0.61803399) % 1;
 			u[15] = any ? 1 : 0;
 			u[16] = raysW;
 			u[17] = raysH;
@@ -689,7 +716,7 @@ export async function createGpuSky(device: GPUDevice, level: GpuSkyLevel, colorS
 			device.queue.writeBuffer(uniformBuffer, 0, u);
 
 			const encoder = device.createCommandEncoder();
-			if (marching) {
+			if (cloudRan) {
 				turn = 1 - turn;
 				let pass = encoder.beginRenderPass(probePass);
 				pass.setPipeline(probePipe);
@@ -706,6 +733,7 @@ export async function createGpuSky(device: GPUDevice, level: GpuSkyLevel, colorS
 				pass.draw(3);
 				pass.end();
 				built++;
+				cloudCount++;
 
 				if (raysPipe && shafts > 0.004) {
 					raysAttachment.view = raysView!;
@@ -768,14 +796,14 @@ export async function createGpuSky(device: GPUDevice, level: GpuSkyLevel, colorS
 						// +(a bigint), which throws)
 						const t = new Uint32Array(readable!.getMappedRange());
 						const at = (i: number) => t[i * 2] + t[i * 2 + 1] * 4294967296;
-						const ms = (at(2) - at(marching ? 0 : 1)) / 1e6;
+						const ms = (at(2) - at(cloudRan ? 0 : 1)) / 1e6;
 						readable!.unmap();
 						reading = false;
 						// (a timer that's gone backwards, or a frame the machine
 						// was asleep through, says nothing)
 						if (!(ms >= 0 && ms < 500)) return;
 						gpuMs += (ms - gpuMs) * (gpuMs ? 0.1 : 1);
-						if (marching) govern(ms);
+						if (cloudRan) govern(ms);
 					},
 					() => {
 						reading = false;
@@ -784,7 +812,7 @@ export async function createGpuSky(device: GPUDevice, level: GpuSkyLevel, colorS
 			}
 			count++;
 			// more frames, at once, while there's a picture to build up
-			return marching && built < (f.still ? SETTLED : 8);
+			return cloudRan && built < (f.still ? SETTLED : 8);
 		},
 
 		destroy() {

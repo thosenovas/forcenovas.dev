@@ -532,7 +532,7 @@ export function AboutView(this: FC) {
 						<section data-m-feather>
 							<h2>weather</h2>
 							<p>
-								override the conditions for the weather visualizer in the background, or set it to the current conditions in waterloo.
+								override the conditions for the weather visualizer in the background, or set it to the current conditions in minsk.
 							</p>
 							<div class="weather-pick" role="radiogroup" aria-label="weather">
 								{([null, ...FORCE_KINDS] as (ForceKind | null)[]).map((kind) => (

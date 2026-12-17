@@ -39,7 +39,7 @@ import type { WeatherResponse } from "../lib/siteapi";
 // column there), with the ruler (below) docked along the bottom of the
 // screen: the stylesheet's doing.
 //
-// The numbers are Environment Canada's for Kitchener-Waterloo, by way of
+// The numbers are Environment Canada's for Minsk, by way of
 // siteapi (src/lib/weather/index.ts keeps the last report); the cloud
 // levels are the airport's. None of it is known on the server, so the page
 // comes with its headings and is filled in here (fill(), below), again
@@ -56,7 +56,7 @@ import type { WeatherResponse } from "../lib/siteapi";
 // Styles: "the weather page" in src/style.css.
 
 const PLACE = "Europe/Minsk";
-// Waterloo's time on the 24-hour clock, as the rest of the site has it:
+// Minsk's time on the 24-hour clock, as the rest of the site has it:
 // "16:30", or for a whole hour (`minutes` false, the forecast's hours)
 // "16:00"
 const clock = (iso: string | null, minutes = true) => {
@@ -518,7 +518,7 @@ function WeatherView(this: FC) {
 		filled = state;
 		if (full) {
 		// ---- now ----
-		put("place", (data.location.name ?? "waterloo").toLowerCase());
+		put("place", (data.location.name ?? "minsk").toLowerCase());
 		put("days", ...days(data));
 		if (then) {
 			put("glyph", weatherGlyph(glyphFor(then.kind, then.condition, then.intensity, sky.day < 0.35)) as Node);
@@ -817,7 +817,7 @@ function WeatherView(this: FC) {
 			<title>weather – bomberfish.ca</title>
 			<meta
 				name="description"
-				content="The weather in Waterloo, Ontario right now: what the sky behind the rest of the site is made from."
+				content="The weather in Minsk, Belarus right now: what the sky behind the rest of the site is made from."
 			/>
 			<Panorama>
 				<PanoramaTitle class="wx-title">
@@ -834,7 +834,7 @@ function WeatherView(this: FC) {
 						</span>
 					</RingButton>
 					<h1 class="wx-place" data-m-feather>
-						kitchener-waterloo
+						minsk
 					</h1>
 				</PanoramaTitle>
 

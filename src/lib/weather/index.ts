@@ -1,4 +1,4 @@
-// The weather over the page: Kitchener-Waterloo's, as Environment Canada
+// The weather over the page: Minsk's, as Environment Canada
 // has it (siteapi's /v1/weather), and what that makes of the background.
 //
 // Everything that draws the background reads one thing from here, the
@@ -7,7 +7,7 @@
 // moon are and how light it is. src/lib/weather/rain.ts draws what falls (with
 // snow.ts and ice.ts), src/lib/weather/sky.ts the sky behind it.
 //
-// The sun and moon are where they really are over Waterloo: their
+// The sun and moon are where they really are over Minsk: their
 // positions are worked out from the time (the usual low-precision
 // formulas, good to a fraction of a degree), so the day comes and goes
 // with the seasons and the moon has its real phase, turned the way it's
@@ -41,9 +41,9 @@ import {
 	type WeatherResponse,
 } from "../siteapi";
 
-// Waterloo, Ontario
-const LAT = 43.46;
-const LON = -80.52;
+// Minsk, Belarus
+const LAT = 53.9006;
+const LON = 27.559;
 
 const REFRESH_MS = 10 * 60_000; // siteapi caches it for as long
 const CLOCK_MS = 60_000; // the sun moves
@@ -196,7 +196,7 @@ function place(d: number, ra: number, dec: number) {
 	};
 }
 
-/** The sun's height over Waterloo, in degrees. */
+/** The sun's height over Minsk, in degrees. */
 export function sunAltitude(time: number) {
 	const d = days(time);
 	const s = sunCoords(d);
@@ -606,23 +606,23 @@ interface Override {
 	report: Partial<Report> | null;
 	/** A time of day: an offset from now to when the sun's where it's wanted. */
 	shift: number | null;
-	/** ...or a time by the clock in Waterloo, in minutes after midnight: it stays that time. */
+	/** ...or a time by the clock in Minsk, in minutes after midnight: it stays that time. */
 	minutes?: number | null;
 }
 
-/** What time it is in Waterloo, in minutes after midnight. */
+/** What time it is in Minsk, in minutes after midnight. */
 export function minutesNow(time = Date.now()) {
 	const parts = new Intl.DateTimeFormat("en-CA", {
 		hour: "2-digit",
 		minute: "2-digit",
 		hourCycle: "h23",
-		timeZone: "America/Toronto",
+		timeZone: "Europe/Minsk",
 	}).formatToParts(new Date(time));
 	const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
 	return get("hour") * 60 + get("minute");
 }
 
-/** When, today, it's that many minutes after midnight in Waterloo. */
+/** When, today, it's that many minutes after midnight in Minsk. */
 export const atMinutes = (minutes: number) =>
 	Date.now() + (minutes - minutesNow()) * 60_000;
 
@@ -693,7 +693,7 @@ function parse(spec: string): Override | null {
 	let named = false;
 	const wanted: (LowCloud | MidCloud | HighCloud)[] = [];
 	for (const word of words) {
-		// (at=9:30: that time by the clock in Waterloo, and it stays that time)
+		// (at=9:30: that time by the clock in Minsk, and it stays that time)
 		const clock = /^at=?(\d{1,2})(?::?(\d{2}))?$/.exec(word);
 		if (clock) {
 			minutes = (Number(clock[1]) % 24) * 60 + Math.min(59, Number(clock[2] ?? 0));
@@ -891,7 +891,7 @@ let forcedTime: number | null = null;
 
 /**
  * What's been picked instead of the real weather and the real time (null:
- * the real one). The time is minutes after midnight in Waterloo.
+ * the real one). The time is minutes after midnight in Minsk.
  */
 export const forced = () => ({ kind: forcedKind, time: forcedTime });
 

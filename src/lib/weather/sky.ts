@@ -1,7 +1,7 @@
 // The sky behind the page, on the same moving layer as the optional
 // rainy photo (src/lib/weather/index.ts chooses the backdrop).
 //
-// It's a view south from Waterloo. The horizon is just under the bottom of
+// It's a view south from Minsk. The horizon is just under the bottom of
 // the window. The cloud doesn't come down that far: it bunches up and thins
 // out into the haze approaching the horizon. Under the
 // horizon is the far haze, which goes on down as far as the page does
