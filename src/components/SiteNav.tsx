@@ -1,11 +1,11 @@
 import { FC } from "dreamland/core";
 import { Link, Pivot as MetroPivot, RingButton } from "metro-dreamland";
 
-export type Section = "projects" | "blog" | "about";
+export type Section = "projects" | "arts" | "about";
 
 export const SECTIONS: Record<Section, { href: string; label: string }> = {
 	projects: { href: "/projects", label: "projects" },
-	blog: { href: "/blog", label: "blog" },
+	arts: { href: "/arts", label: "arts" },
 	about: { href: "/siteinfo", label: "site info" },
 };
 
@@ -48,7 +48,7 @@ export default function SiteNav(
 			</RingButton>
 			<nav class="site-nav-crumbs" aria-label="you are here">
 				<Link href="/" data-m-up>
-					bomberfish.ca
+					forcenovas.dev
 				</Link>
 				{section || this.here ? <span class="sep">/</span> : false}
 				{!section && this.here ? <span class="here">{this.here}</span> : false}

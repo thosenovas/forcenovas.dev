@@ -15,19 +15,17 @@ function BlogList(this: FC) {
 		<Page kind="pivot">
 			<title>blog – forcenovas.dev</title>
 			<div class="layout-container">
-				<SiteNav active="blog" />
+				<SiteNav active="arts" />
 				<div class="main-content">
 					<PageHeader>
-						<Pivot active="blog" />
+						<Pivot active="arts" />
 						<p data-m-content data-m-feather>
-							various assorted thoughts and ramblings. very infrequently updated
+							various posters made by my hand
 						</p>
 					</PageHeader>
 					<div data-m-content>
 						<div class="blog-notes" data-m-feather>
 							<subt>
-								** obligatory disclaimer: all opinions are my own and do not
-								reflect those of any employer, past, present, or future.
 							</subt>
 							<subt class="feeds">
 								<span class="material-symbols">rss_feed</span> Subscribe:{" "}

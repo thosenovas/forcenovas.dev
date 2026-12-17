@@ -4,15 +4,20 @@ import { Link, swapText } from "metro-dreamland";
 import { onekoOn, toggleOneko } from "./Oneko";
 
 const messages: string[] = [
-	"[Praying to RNGesus...]",
-	"Nine parts perspiration.",
+	"Hello, World!",
+	"Who said we can't count to three?",
 	"Take care of yourself.",
-	"It's over 9000!",
+	"Want some cookies?",
 	"Something wonderful has happened",
 	"Hack the Planet!",
-	"Copy that floppy!",
+	"Can't understand why they aint using CDs nowadays...",
 	"And the universe said I love you, because you are love.",
-	"Always try to be nice, but never fail to be kind.",
+	"I cherish every moment with you",
+	"Love is being stupid together",
+	"There is no other. Dont try to live up to other expectations.",
+	'What is "true" yourself?',
+	"なにこれ可愛い",
+	"You are enough."
 ];
 
 // the Windows 10 ninja cats: a cat, a joiner, and what it's up to
@@ -110,7 +115,7 @@ function Footer(this: FC<{}, FooterState>) {
 			<subt>
 				<span class="tooltip-wrapper" on:pointerenter={updateElapsed}>
 					<Link href="/siteinfo.html" class="router-link">
-						{"bomberfish.ca v" + __APP_VERSION__ + " (" + __COMMIT_HASH__ + ")"}
+						{"forcenovas.dev v" + __APP_VERSION__ + " (" + __COMMIT_HASH__ + ")"}
 					</Link>
 					<span class="tooltip top">{use(this.elapsed)}</span>
 				</span>
