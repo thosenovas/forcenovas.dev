@@ -477,6 +477,26 @@ html[data-backdrop="sky"] .page-bg-photo::after {
 	color: color-mix(in srgb, var(--accent) 22%, #fff);
 }
 
+/* What has landed on the tiles (snowdrifts, splashes, icicles), in a layer
+   that scrolls with the page (src/lib/weather/settled.ts). It sits in
+   .page-bg on ordinary pages and in .pano-inner on a panorama, so the
+   panorama's strip carries it sideways with its tiles. */
+.weather-settled {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	overflow: clip;
+}
+
+.weather-settled > canvas {
+	position: absolute;
+	display: block;
+}
+
+.pano-inner {
+	position: relative;
+}
+
 /* Held in place: down by exactly the scroll, over the whole scroll. */
 @keyframes page-bg-hold {
 	to {

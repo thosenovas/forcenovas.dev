@@ -116,7 +116,7 @@ function Homepage(this: FC) {
 		if (line && !line.firstChild) {
 			line.append(
 				"right now it's ",
-				(<time class="clock" />) as Node,
+				<code><time class="clock" /></code> as Node,
 				" there, and it's ",
 				(
 					<Link href="/weather" class="weather-now">
@@ -203,7 +203,7 @@ function Homepage(this: FC) {
 				<Tile to="/weather" color="accent" class="weather-tile" w={2} h={2}>
 					<span class="weather-tile-glyph" />
 					<TileCount />
-					<TileLabel>waterloo</TileLabel>
+					<TileLabel>minsk</TileLabel>
 				</Tile>
 			) as HTMLElement;
 			start.querySelector(".me-tile")?.after(tile);
@@ -369,11 +369,12 @@ function Homepage(this: FC) {
 								</p>
 								<p>
 									i'm also familiar with bash, docker, sfm, minecraft, blender and photoshop, so
-									i am free to help you with this any time you want!
+									i am free to help you with this any time you want!	
 								</p>
 								<p>
 									also i understand english, russian and belarusian, want to get some
 									japanese knowledge. have good time looking through this website!
+								<p>ㅤㅤㅤㅤㅤㅤ</p>
 								</p>
 							</div>
 							<div class="about-more">
@@ -599,7 +600,7 @@ function Homepage(this: FC) {
 Homepage.style = css`
 	/* ---- whoami: the one section that's just type ---- */
 	.about-text {
-		font-size: 0.975rem;
+		font-size: 0.95rem;
 		line-height: 1.5;
 		color: var(--text);
 	}
