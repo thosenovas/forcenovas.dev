@@ -246,6 +246,9 @@ export function createSnow() {
 		/** Anything to draw: snow falling, or still lying. */
 		active: () => amount > 0 || flakes.length > 0 || lying,
 
+		/** Whether there's a drift on the ground layer to draw. */
+		onGround: () => lying && shown > 0.01,
+
 		step(air: Air) {
 			const { dt, time } = air;
 			const unit = Math.min(1.5, Math.max(0.75, air.viewH / 900));
@@ -299,7 +302,9 @@ export function createSnow() {
 
 				// the ones at the page's own depth come down on it
 				if (!gone && f.z > 0.3 && f.z < 0.9) {
-					for (const s of air.surfaces) {
+					const near = air.index.at(f.x);
+					for (let n = 0; n < near.length; n++) {
+						const s = near[n];
 						if (f.x < s.left || f.x > s.right) continue;
 						if (prevY - s.prevTop >= 0 || f.y - s.top < 0 || f.y > s.bottom) continue;
 						if (Math.random() > SETTLE) continue;
@@ -355,36 +360,47 @@ export function createSnow() {
 			shown += (target - shown) * Math.min(1, dt * (air.busy ? 14 : 5));
 		},
 
-		draw(ctx: CanvasRenderingContext2D, ground: CanvasRenderingContext2D, air: Air) {
+		draw(ctx: CanvasRenderingContext2D, ground: CanvasRenderingContext2D | null, air: Air) {
 			const day = Math.round(air.day * 8) / 8;
 			if (day !== spriteDay) drawSprites(day);
 			const dim = 0.72 + 0.28 * air.day;
 
 			ctx.save();
 			ctx.imageSmoothingQuality = "medium";
+			const base = ctx.getTransform();
+			// Grains all share the canvas's own transform; draw them in one pass.
 			for (const f of flakes) {
+				if (f.kind !== "grain") continue;
+				ctx.globalAlpha = f.alpha * dim * inAir;
+				const r = f.r * 1.55;
+				ctx.drawImage(sprites.grain[f.sprite], f.x - r, f.y - r, r * 2, r * 2);
+			}
+			for (const f of flakes) {
+				if (f.kind === "grain") continue;
 				const sprite = sprites[f.kind][f.sprite];
 				const alpha = f.alpha * dim * inAir;
-				if (f.kind === "grain") {
-					ctx.globalAlpha = alpha;
-					const r = f.r * 1.55;
-					ctx.drawImage(sprite, f.x - r, f.y - r, r * 2, r * 2);
-					continue;
-				}
 				// Turn edge-on and glint as the flake rocks in its eddy.
 				const tilt = Math.sin(air.time * f.rate + f.phase);
 				const broadside = 1 - tilt * tilt * (f.kind === "crystal" ? 0.72 : 0.36);
 				const r = f.r * (f.kind === "soft" ? 2.8 : f.kind === "crystal" ? 2.25 : 1.9);
+				const angle = f.phase + air.time * f.spin + 0.46 * tilt;
+				const cos = Math.cos(angle);
+				const sin = Math.sin(angle);
+				// base ∘ translate(f.x, f.y) ∘ rotate(angle), without save/restore
+				ctx.setTransform(
+					base.a * cos + base.c * sin,
+					base.b * cos + base.d * sin,
+					base.c * cos - base.a * sin,
+					base.d * cos - base.b * sin,
+					base.a * f.x + base.c * f.y + base.e,
+					base.b * f.x + base.d * f.y + base.f
+				);
 				ctx.globalAlpha = alpha * (0.72 + 0.28 * broadside);
-				ctx.save();
-				ctx.translate(f.x, f.y);
-				ctx.rotate(f.phase + air.time * f.spin + 0.46 * tilt);
 				ctx.drawImage(sprite, -r, -r * broadside, 2 * r, 2 * r * broadside);
-				ctx.restore();
 			}
 			ctx.restore();
 
-			if (lying && shown > 0.01) {
+			if (ground && lying && shown > 0.01) {
 				ground.globalAlpha = 0.94 * shown * (0.8 + 0.2 * air.day);
 				ground.fillStyle = fillStyle;
 				ground.beginPath();
@@ -405,8 +421,8 @@ export function createSnow() {
 					ground.closePath();
 				}
 				ground.fill();
+				ground.globalAlpha = 1;
 			}
-			ground.globalAlpha = 1;
 		},
 
 		/** Drop the lot (the canvas is stopping). */

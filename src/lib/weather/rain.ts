@@ -3,7 +3,7 @@
 // land on the page live here, alongside snow and ice, so their edges track
 // the DOM through scrolls, pans, flips and page transitions.
 
-import type { Air, Surface } from "./falling";
+import { createSurfaceIndex, type Air, type Surface } from "./falling";
 import { gpuQuality, startGpu, type Quality } from "./gpu";
 import { createIce } from "./ice";
 import { scene, type Scene } from "./index";
@@ -21,6 +21,8 @@ interface Panel extends Surface {
 	id: number;
 	flipper: Element | null;
 	back: boolean;
+	/** Near enough the window to be worth measuring every frame. */
+	inView: boolean;
 }
 
 const PLENTY: Record<Quality, number> = { low: 0.5, medium: 0.75, high: 1 };
@@ -101,9 +103,15 @@ export function startRain() {
 	const spare: Splash[] = []; // dead splash droplets, reused
 	const splashBucket = new Uint8Array(MAX_PARTICLES);
 	const visible: Panel[] = [];
+	const byId = new Map<number, Panel>();
+	const panelOf = new WeakMap<Element, Panel>();
 	let surfaces: Panel[] = [];
 	let surfacesDirty = true;
 	let rafId: number | null = null;
+	let groundActive = false; // the ground layer was drawn to last frame
+	let forceGround = false; // the layer moved and must be redrawn
+	let frames = 0;
+	let streakLive = false;
 	let lastDraw = 0; // for dt
 	let frameClock = 0; // for the 60fps cap
 	let lastScrollY = window.scrollY;
@@ -137,6 +145,7 @@ export function startRain() {
 		wind: 0,
 		panned: 0,
 		surfaces: visible,
+		index: createSurfaceIndex(),
 		busy: false,
 		day: 0,
 		plenty: PLENTY[gpuQuality()],
@@ -182,10 +191,36 @@ export function startRain() {
 
 	// Cards come and go with route changes; re-query lazily on DOM changes,
 	// but read their rects every frame since scrolling moves them.
-	const observer = new MutationObserver(() => {
-		surfacesDirty = true;
+	const touchesSurfaces = (nodes: NodeList) => {
+		for (const node of nodes) {
+			if (!(node instanceof Element)) continue;
+			if (node.matches(SURFACES) || node.querySelector(SURFACES)) return true;
+		}
+		return false;
+	};
+	const observer = new MutationObserver((records) => {
+		for (const r of records) {
+			if (touchesSurfaces(r.addedNodes) || touchesSurfaces(r.removedNodes)) {
+				surfacesDirty = true;
+				return;
+			}
+		}
 	});
 	observer.observe(document.body, { childList: true, subtree: true });
+
+	// Only measure the tiles near the window; the rest keep their old rects
+	// (and are left out of `visible`) until they come back into reach.
+	const sight = new IntersectionObserver(
+		(entries) => {
+			for (const e of entries) {
+				const s = panelOf.get(e.target);
+				if (!s) continue;
+				if (e.isIntersecting && !s.inView) s.prevTop = NaN;
+				s.inView = e.isIntersecting;
+			}
+		},
+		{ rootMargin: "256px" }
+	);
 
 	// A released bead, chip of ice or clump of powder no longer has a
 	// floor. It can fall through the gap left by the turning face.
@@ -217,30 +252,47 @@ export function startRain() {
 				pano = el;
 				panoAt = el ? el.scrollLeft : 0;
 			}
-			settled.attach(pano);
+			if (settled.attach(pano)) forceGround = true;
 			const prev = new Map(surfaces.map((s) => [s.el, s]));
 			for (const s of surfaces) s.gone = true;
+			const seen = new Set<Element>();
 			surfaces = Array.from(document.querySelectorAll(SURFACES)).map((el) => {
-				const s = prev.get(el) ?? {
-					id: ++nextId,
-					el,
-					flipper: el.querySelector(":scope > .tile-flipper"),
-					back: el.classList.contains("is-flipped"),
-					turning: false,
-					left: 0,
-					right: 0,
-					top: 0,
-					bottom: 0,
-					prevTop: NaN,
-					prevLeft: NaN,
-					gone: false,
-					nested: !!el.parentElement?.closest(SURFACES),
-				};
+				seen.add(el);
+				let s = prev.get(el);
+				if (!s) {
+					s = {
+						id: ++nextId,
+						el,
+						flipper: el.querySelector(":scope > .tile-flipper"),
+						back: el.classList.contains("is-flipped"),
+						turning: false,
+						left: 0,
+						right: 0,
+						top: 0,
+						bottom: 0,
+						prevTop: NaN,
+						prevLeft: NaN,
+						gone: false,
+						nested: !!el.parentElement?.closest(SURFACES),
+						inView: true,
+					};
+					panelOf.set(el, s);
+					sight.observe(el);
+				}
 				s.gone = false;
 				return s;
 			});
+			byId.clear();
+			for (const s of surfaces) byId.set(s.id, s);
+			for (const s of prev.values()) {
+				if (!seen.has(s.el)) {
+					panelOf.delete(s.el);
+					sight.unobserve(s.el);
+				}
+			}
 		}
 		for (const s of surfaces) {
+			if (!s.inView) continue;
 			const r = s.el.getBoundingClientRect();
 			const first = Number.isNaN(s.prevTop);
 			s.prevTop = first ? r.top : s.top;
@@ -292,8 +344,8 @@ export function startRain() {
 	// or gone away between the worker drawing a drop and us seeing it.
 	const land = (hits: Hit[]) => {
 		for (const hit of hits) {
-			const s = visible.find((surface) => surface.id === hit.id);
-			if (s && !s.turning && !s.gone && hit.offset <= s.right - s.left)
+			const s = byId.get(hit.id);
+			if (s && s.inView && !s.turning && !s.gone && hit.offset <= s.right - s.left)
 				splash(s.left + hit.offset, s.top, hit.amount, s);
 		}
 	};
@@ -302,6 +354,7 @@ export function startRain() {
 		worker = null;
 		streakCanvas?.remove();
 		streakCanvas = null;
+		streakLive = false;
 	};
 	const fallback = () => {
 		stopWorker();
@@ -318,18 +371,36 @@ export function startRain() {
 			worker.onmessage = ({ data }: MessageEvent<Hit[]>) => land(data);
 			worker.onerror = fallback;
 			worker.postMessage(offscreen, [offscreen]);
+			// a fresh worker needs the tile rects sent again
+			edges.length = 0;
 		} catch {
 			fallback();
 		}
 	};
 
 	const edges: RainFrame["edges"] = [];
+	const nextEdges: RainFrame["edges"] = [];
+	const edgesSame = (n: number) => {
+		if (n !== edges.length) return false;
+		for (let i = 0; i < n; i++) {
+			const a = nextEdges[i];
+			const b = edges[i];
+			if (
+				a.id !== b.id || a.left !== b.left || a.right !== b.right ||
+				a.top !== b.top || a.bottom !== b.bottom || a.prevTop !== b.prevTop
+			)
+				return false;
+		}
+		return true;
+	};
 	const streaks = (dt: number) => {
 		if (!worker && useWorker) startWorker();
 		let n = 0;
 		for (const s of visible) {
 			if (s.left > width + originX || s.right < originX) continue;
-			const edge = edges[n++] ??= { id: 0, left: 0, right: 0, top: 0, bottom: 0, prevTop: 0 };
+			const edge = (nextEdges[n++] ??= {
+				id: 0, left: 0, right: 0, top: 0, bottom: 0, prevTop: 0,
+			});
 			edge.id = s.id;
 			edge.left = s.left;
 			edge.right = s.right;
@@ -337,15 +408,36 @@ export function startRain() {
 			edge.bottom = s.bottom;
 			edge.prevTop = s.prevTop;
 		}
-		edges.length = n;
-		const frame: RainFrame = {
+		nextEdges.length = n;
+		const update = {
 			x: originX, y: originY, w: width, h: height, dpr: sky.dpr,
 			amount: raining, plenty: air.plenty, drizzle: weather.drizzle,
 			wind, pan, color, day: air.day, flash: flash.level,
-			flashX: flash.x * viewH, flashY: flash.y * viewH, edges,
+			flashX: flash.x * viewH, flashY: flash.y * viewH,
 		};
-		if (worker) worker.postMessage(frame);
-		else land(localStreaks(ctx, frame, dt));
+		if (worker) {
+			// The tile rects only change on scrolls, pans, flips and route
+			// changes; the per-frame message carries just the weather.
+			if (!edgesSame(n)) {
+				edges.length = n;
+				for (let i = 0; i < n; i++) {
+					const dst = (edges[i] ??= {
+						id: 0, left: 0, right: 0, top: 0, bottom: 0, prevTop: 0,
+					});
+					const src = nextEdges[i];
+					dst.id = src.id;
+					dst.left = src.left;
+					dst.right = src.right;
+					dst.top = src.top;
+					dst.bottom = src.bottom;
+					dst.prevTop = src.prevTop;
+				}
+				worker.postMessage({ edges });
+			}
+			worker.postMessage(update);
+		} else {
+			land(localStreaks(ctx, { ...update, edges: nextEdges }, dt));
+		}
 	};
 
 	const tick = (now: number) => {
@@ -366,7 +458,6 @@ export function startRain() {
 		if (raining !== weather.rain) {
 			const left = weather.rain - raining;
 			raining += Math.sign(left) * Math.min(Math.abs(left), dt * 1.1);
-			if (!raining) stopWorker();
 		}
 		// the wind: somewhere between its steady speed and its gusts, which
 		// come and go over a few seconds
@@ -390,11 +481,21 @@ export function startRain() {
 		const falling = raining > 0 || splashes.length > 0;
 		if (!falling && !snow.active() && !ice.active() && weather.lightning <= 0 && lightning.level() === 0) {
 			if (!cleared) {
+				if (streakLive) {
+					streakLive = false;
+					streaks(dt);
+				}
 				ctx.clearRect(originX, originY, width, height);
 				settled.remove();
+				groundActive = false;
 				surfacesDirty = true;
 			}
 			cleared = true;
+			// Nothing to draw until the weather changes (onWeather wakes us).
+			if (rafId !== null) {
+				cancelAnimationFrame(rafId);
+				rafId = null;
+			}
 			return;
 		}
 		cleared = false;
@@ -413,12 +514,18 @@ export function startRain() {
 		pan += panned;
 		visible.length = 0;
 		for (const s of surfaces) {
-			if (!s.turning && s.bottom > originY - MARGIN && s.top < bottom + MARGIN && s.right > s.left) visible.push(s);
+			if (
+				s.inView && !s.turning &&
+				s.bottom > originY - MARGIN && s.top < bottom + MARGIN && s.right > s.left
+			)
+				visible.push(s);
 		}
+		air.index.build(visible, originX - width, width * 3);
 
 		// update splashes and compact the survivors in place
 		const gravity = GRAVITY * viewH;
 		let alive = 0;
+		let groundSplashes = 0;
 		for (const p of splashes) {
 			p.life -= dt;
 			const s = p.surface;
@@ -453,8 +560,10 @@ export function startRain() {
 					p.vx = p.vy = 0;
 				}
 			}
-			if (p.life > 0) splashes[alive++] = p;
-			else spare.push(p);
+			if (p.life > 0) {
+				if (p.surface) groundSplashes++;
+				splashes[alive++] = p;
+			} else spare.push(p);
 		}
 		splashes.length = alive;
 
@@ -467,7 +576,23 @@ export function startRain() {
 		snow.step(air);
 		ice.step(air);
 
-		const grounded = settled.begin(width, height, sky.dpr);
+		// The ground layer only needs touching when something's on it. The
+		// drifts and glaze change slowly, so they redraw at ~20fps; bounces
+		// and splashes on tiles need every frame.
+		frames++;
+		const wantGround = groundSplashes > 0 || snow.onGround() || ice.onGround();
+		const fastGround = groundSplashes > 0 || ice.onGroundFast();
+		let grounded: CanvasRenderingContext2D | null = null;
+		if (wantGround) {
+			if (forceGround || fastGround || !groundActive || frames % 3 === 0) {
+				grounded = settled.begin(width, height, sky.dpr);
+				groundActive = true;
+			}
+		} else if (groundActive) {
+			settled.begin(width, height, sky.dpr);
+			groundActive = false;
+		}
+		forceGround = false;
 		ctx.clearRect(originX, originY, width, height);
 
 		// lightning first, so the rain falls in front of it; and while the
@@ -484,8 +609,13 @@ export function startRain() {
 		lightning.draw(ctx, now, sky);
 		const lit = 1 + RAIN_LIT * lightning.level();
 
-		if (raining > 0) streaks(dt);
-		grounded.fillStyle = ctx.fillStyle = color;
+		if (raining > 0) streakLive = true;
+		if (raining > 0 || streakLive) {
+			streakLive = raining > 0;
+			streaks(dt);
+		}
+		ctx.fillStyle = color;
+		if (grounded) grounded.fillStyle = color;
 
 		// Splashes and snow shaken off the tiles.
 		if (alive > 0) {
@@ -498,25 +628,28 @@ export function startRain() {
 				);
 			}
 			for (let b = 0; b < ALPHA_STEPS; b++) {
-				grounded.globalAlpha = ctx.globalAlpha = Math.min(
+				const alpha = Math.min(
 					1,
 					((b + 0.5) / ALPHA_STEPS) * SPLASH_MAX_ALPHA * lit
 				);
+				ctx.globalAlpha = alpha;
+				if (grounded) grounded.globalAlpha = alpha;
 				ctx.beginPath();
-				grounded.beginPath();
+				if (grounded) grounded.beginPath();
 				for (let i = 0; i < alive; i++) {
 					if (splashBucket[i] !== b) continue;
 					const p = splashes[i];
 					const r = p.size * 0.5;
-					const target = p.surface ? grounded : ctx;
+					const target = p.surface && grounded ? grounded : ctx;
 					target.moveTo(p.x + r, p.y - r);
 					target.arc(p.x, p.y - r, r, 0, 2 * Math.PI);
 				}
 				ctx.fill();
-				grounded.fill();
+				if (grounded) grounded.fill();
 			}
 		}
-		grounded.globalAlpha = ctx.globalAlpha = 1;
+		ctx.globalAlpha = 1;
+		if (grounded) grounded.globalAlpha = 1;
 
 		snow.draw(ctx, grounded, air);
 		ice.draw(ctx, grounded, air);
@@ -540,6 +673,7 @@ export function startRain() {
 		lightning.cancel();
 		stopWorker();
 		settled.remove();
+		groundActive = false;
 		surfacesDirty = true;
 		canvas.hidden = true;
 	};
@@ -561,6 +695,7 @@ export function startRain() {
 		lightning.setRate(weather.lightning);
 		snow.set(weather.snow, weather.wet);
 		ice.set(weather.pellets, weather.hail, weather.glaze);
+		start();
 	};
 	window.addEventListener("weatherchange", onWeather);
 	// the machine's been sized up: as much rain (snow, ice) as it can take
@@ -592,6 +727,7 @@ export function startRain() {
 	window.__rainCleanup = () => {
 		stop();
 		observer.disconnect();
+		sight.disconnect();
 		sizeObserver.disconnect();
 		window.removeEventListener("resize", resize);
 		window.removeEventListener("accentchange", onAccent);

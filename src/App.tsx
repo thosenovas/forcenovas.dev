@@ -20,7 +20,7 @@ type AppProps = {
 
 function App(this: FC<AppProps>) {
 	const blogModules = import.meta.glob<BlogModule>(
-		"./blog/*.mdx",
+		"./arts/*.mdx",
 		{ eager: true }
 	);
 	const blogPosts = Object.entries(blogModules)
@@ -45,10 +45,10 @@ function App(this: FC<AppProps>) {
 								show={() => <ProjectView project={project} />}
 							/>
 						)),
-						<Route path="blog" show={() => <BlogList />} />,
+						<Route path="arts" show={() => <BlogList />} />,
 						...blogPosts.map((post) => (
 							<Route
-								path={`blog/${post.metadata.slug}`}
+								path={`arts/${post.metadata.slug}`}
 								show={() => (
 									<BlogPost module={post.module} metadata={post.metadata} />
 								)}

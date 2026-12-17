@@ -520,7 +520,7 @@ function Homepage(this: FC) {
 								
 					<PanoramaSection class="art-section" id="blog"> 
 						<PanoramaHeading>
-							<Link href="/blog">
+							<Link href="/arts">
 								take a look at my arts!
 								<MoreArrow />
 							</Link>
@@ -528,7 +528,7 @@ function Homepage(this: FC) {
 						<Tiles class="blog-tiles">
 							{lead ? (
 								<Tile
-									to={`/blog/${lead.slug}`}
+									to={`/arts/${lead.slug}`}
 									color="magenta"
 									class={`post-tile lead${lead.image ? " has-cover" : ""}`}
 									w={4}

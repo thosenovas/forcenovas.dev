@@ -2,15 +2,25 @@
 // for several frames. Keep falling against the most recent tile positions.
 import { createStreaks, type RainFrame } from "./streaks";
 
+interface Geometry {
+	edges: RainFrame["edges"];
+}
+
+type FrameUpdate = Omit<RainFrame, "edges">;
+
 let ctx: OffscreenCanvasRenderingContext2D;
-let frame: RainFrame;
+let frame: RainFrame | null = null;
+let pendingEdges: RainFrame["edges"] = [];
+let rafId = 0;
 const draw = createStreaks();
 const step = 1000 / 60;
 let last = 0;
 let clock = 0;
 
 function tick(now: number) {
-	requestAnimationFrame(tick);
+	rafId = 0;
+	if (!frame || frame.amount <= 0) return;
+	rafId = requestAnimationFrame(tick);
 	const since = now - clock;
 	if (since < step - 2) return;
 	clock = now - Math.min(step, Math.max(0, since - step));
@@ -25,14 +35,39 @@ function tick(now: number) {
 	if (hits.length) postMessage(hits);
 }
 
-onmessage = ({ data }: MessageEvent<OffscreenCanvas | RainFrame>) => {
+function wake() {
+	if (rafId) return;
+	last = performance.now();
+	rafId = requestAnimationFrame(tick);
+}
+
+onmessage = ({ data }: MessageEvent<OffscreenCanvas | Geometry | FrameUpdate>) => {
 	if (data instanceof OffscreenCanvas) {
 		ctx = data.getContext("2d")!;
 		return;
 	}
-	if (!frame) {
-		last = performance.now();
-		requestAnimationFrame(tick);
+	if ("edges" in data) {
+		pendingEdges = data.edges;
+		if (frame) frame.edges = data.edges;
+		return;
 	}
-	frame = data;
+	if (!frame) {
+		frame = { ...data, edges: pendingEdges };
+	} else {
+		const edges = frame.edges;
+		Object.assign(frame, data);
+		frame.edges = edges;
+	}
+	if (frame.amount > 0) {
+		wake();
+		return;
+	}
+	// Rain's off for now: wipe the streaks and stop drawing until it's back.
+	if (rafId) cancelAnimationFrame(rafId);
+	rafId = 0;
+	if (ctx) {
+		ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+		// zero dt, zero amount: lets the streak set drop its drops in place
+		draw(ctx, frame, 0);
+	}
 };

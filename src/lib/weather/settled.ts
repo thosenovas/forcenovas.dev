@@ -15,7 +15,12 @@ export function createSettledLayer() {
 	return {
 		attach(pano: Element | null) {
 			const parent = pano?.querySelector(".pano-inner") ?? background;
-			if (parent !== layer.parentElement) parent.appendChild(layer);
+			if (parent === layer.parentElement) return false;
+			// A different coordinate space: don't carry old pixels into it.
+			ctx.setTransform(1, 0, 0, 1, 0, 0);
+			ctx.clearRect(0, 0, canvas.width, canvas.height);
+			parent.appendChild(layer);
+			return true;
 		},
 		// A window onto the page, in whole blocks so small scrolls don't
 		// have to reposition it. Leave some snow already drawn past the

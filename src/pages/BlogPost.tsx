@@ -28,7 +28,7 @@ function BlogPost(this: FC<BlogPostProps>) {
 		<Page kind="page">
 			<title>{title} – bomberfish.ca</title>
 			<div class="layout-container">
-				<SiteNav active="blog" inside />
+				<SiteNav active="arts" inside />
 				<div class="main-content">
 					{/* A post: when and what about over its title, the one-line
 					    of it under; then the post in a column the width a line

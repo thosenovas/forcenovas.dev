@@ -57,7 +57,7 @@ export function getBlogMetadata(path: string, module: BlogModule) {
 
 // Every post's metadata, newest first. (App.tsx globs the same modules for
 // the routes; eager, so they're the same module objects.)
-const blogModules = import.meta.glob<BlogModule>("../blog/*.mdx", {
+const blogModules = import.meta.glob<BlogModule>("../arts/*.mdx", {
 	eager: true,
 });
 

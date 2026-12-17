@@ -13,7 +13,7 @@ function BlogList(this: FC) {
 	let lastYear = "";
 	return (
 		<Page kind="pivot">
-			<title>blog – forcenovas.dev</title>
+			<title>arts – forcenovas.dev</title>
 			<div class="layout-container">
 				<SiteNav active="arts" />
 				<div class="main-content">
@@ -24,30 +24,6 @@ function BlogList(this: FC) {
 						</p>
 					</PageHeader>
 					<div data-m-content>
-						<div class="blog-notes" data-m-feather>
-							<subt>
-							</subt>
-							<subt class="feeds">
-								<span class="material-symbols">rss_feed</span> Subscribe:{" "}
-								<ul class="compact">
-									<li>
-										<a href="/feed.xml" target="_blank">
-											RSS
-										</a>
-									</li>
-									<li>
-										<a href="/atom.xml" target="_blank">
-											Atom
-										</a>
-									</li>
-									<li>
-										<a href="/feed.json" target="_blank">
-											JSON Feed
-										</a>
-									</li>
-								</ul>
-							</subt>
-						</div>
 						<div class="blog-list">
 							{blogPosts.map((post) => {
 								const date = postDateParts(post.date);
@@ -68,7 +44,7 @@ function BlogList(this: FC) {
 											data-m-feather
 										>
 											<Link
-												href={`/blog/${post.slug}`}
+												href={`/arts/${post.slug}`}
 												class="blog-link"
 												data-m-nav="continuum"
 												data-m-tilt

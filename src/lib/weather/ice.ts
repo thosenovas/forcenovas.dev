@@ -115,6 +115,19 @@ export function createIce() {
 
 		active: () => amount > 0 || pellets.length > 0 || glazing || iced,
 
+		/** Whether there's a glaze or landed pellet on the ground layer. */
+		onGround() {
+			if (iced && shown > 0.01) return true;
+			for (const p of pellets) if (p.surface) return true;
+			return false;
+		},
+
+		/** Landed pellets fade and bounce: the ground layer needs every frame. */
+		onGroundFast() {
+			for (const p of pellets) if (p.surface) return true;
+			return false;
+		},
+
 		step(air: Air) {
 			const { dt } = air;
 			const bottom = air.y + air.h;
@@ -153,7 +166,9 @@ export function createIce() {
 					p.y += p.vy * dt;
 					p.x += (p.vx + (p.bounces ? 0 : drift)) * dt - (edge ? 0 : air.panned * 0.5);
 					if (p.vy > 0) {
-						for (const s of air.surfaces) {
+						const near = air.index.at(p.x);
+						for (let n = 0; n < near.length; n++) {
+							const s = near[n];
 							if (p.x < s.left || p.x > s.right) continue;
 							if (prevY - s.prevTop >= 0 || p.y - s.top < 0 || p.y > s.bottom) continue;
 							p.surface = s;
@@ -197,10 +212,10 @@ export function createIce() {
 			shown += (target - shown) * Math.min(1, dt * (air.busy ? 14 : 5));
 		},
 
-		draw(ctx: CanvasRenderingContext2D, ground: CanvasRenderingContext2D, air: Air) {
+		draw(ctx: CanvasRenderingContext2D, ground: CanvasRenderingContext2D | null, air: Air) {
 			const dim = 0.7 + 0.3 * air.day;
 
-			if (iced && shown > 0.01) {
+			if (iced && shown > 0.01 && ground) {
 				const unit = Math.min(1.5, Math.max(0.75, air.viewH / 900));
 				const reach = 7 * unit; // the longest icicle: just short of the next tile
 				// the skin on top
@@ -253,7 +268,8 @@ export function createIce() {
 			}
 
 			if (pellets.length) {
-				ground.fillStyle = ctx.fillStyle = "rgb(236, 243, 255)";
+				ctx.fillStyle = "rgb(236, 243, 255)";
+				if (ground) ground.fillStyle = "rgb(236, 243, 255)";
 				ctx.strokeStyle = "rgb(236, 243, 255)";
 				ctx.lineCap = "round";
 				// what's falling is a streak (it's quick), what's bounced or
@@ -269,7 +285,7 @@ export function createIce() {
 				}
 				for (const p of pellets) {
 					if (p.rest <= 0 && p.bounces === 0) continue;
-					const target = p.surface ? ground : ctx;
+					const target = p.surface && ground ? ground : ctx;
 					target.globalAlpha =
 						(p.rest > 0 ? Math.min(1, (p.rest / p.restFor) * 2) : 1) * 0.9 * dim * inAir;
 					target.beginPath();
@@ -277,7 +293,8 @@ export function createIce() {
 					target.fill();
 				}
 			}
-			ctx.globalAlpha = ground.globalAlpha = 1;
+			ctx.globalAlpha = 1;
+			if (ground) ground.globalAlpha = 1;
 		},
 
 		clear() {

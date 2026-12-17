@@ -78,6 +78,9 @@ function streak(color: string) {
 	return canvas;
 }
 
+const BUCKET_PX = 128;
+const NO_EDGES: RainFrame["edges"] = [];
+
 export function createStreaks() {
 	let sprite: ReturnType<typeof streak>;
 	let color = "";
@@ -87,6 +90,7 @@ export function createStreaks() {
 	let span = 1;
 	const drops: Drop[] = [];
 	const hits: Hit[] = [];
+	const buckets: RainFrame["edges"][] = [];
 
 	const reset = (d: Drop, y: number) => {
 		// Most are distant pinpricks, some are at the depth of the tiles,
@@ -114,6 +118,23 @@ export function createStreaks() {
 		const reach = h * (Math.abs(wind) + 0.08);
 		left = f.x - (wind > 0 ? reach : 0);
 		span = w + reach;
+		// Bucket the edges by x so a drop only tests the tiles over it.
+		const bucketCount = Math.max(1, Math.ceil(span / BUCKET_PX));
+		for (let b = 0; b < bucketCount; b++) {
+			if (buckets[b]) buckets[b].length = 0;
+			else buckets[b] = [];
+		}
+		const right = left + span;
+		for (const s of f.edges) {
+			const l = Math.max(s.left, left);
+			const r = Math.min(s.right, right);
+			if (r < l) continue;
+			let b0 = Math.floor((l - left) / BUCKET_PX);
+			let b1 = Math.floor((r - left) / BUCKET_PX);
+			if (b0 < 0) b0 = 0;
+			if (b1 >= bucketCount) b1 = bucketCount - 1;
+			for (let b = b0; b <= b1; b++) buckets[b].push(s);
+		}
 		const count = Math.round(
 			Math.min(1900, Math.max(320, (w * h) / 1350) * amount * f.plenty)
 		);
@@ -148,7 +169,10 @@ export function createStreaks() {
 			if (d.x < left) d.x += span;
 			else if (d.x > left + span) d.x -= span;
 			if (d.z > 0.53) {
-				for (const s of f.edges) {
+				const b = Math.floor((d.x - left) / BUCKET_PX);
+				const near = b >= 0 && b < bucketCount ? buckets[b] : NO_EDGES;
+				for (let n = 0; n < near.length; n++) {
+					const s = near[n];
 					if (d.x < s.left || d.x > s.right) continue;
 					if (prevY >= s.prevTop || d.y < s.top || d.y > s.bottom) continue;
 					d.strength *= 0.5;
