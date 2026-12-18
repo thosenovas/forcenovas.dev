@@ -2908,8 +2908,8 @@ html.has-rail main.pano-page[data-m-strip] {
 
 /* the cursor after the address, blinking like a terminal's */
 .home-title .title-cursor {
-	margin-left: 0.06em;
-	animation: title-cursor-blink 1.06s steps(1, end) infinite;
+	margin-left: 0.1em;
+	animation: title-cursor-blink 2.00s steps(1, end) infinite;
 	filter: brightness(0.5);
 	opacity: 0.5;
 }
