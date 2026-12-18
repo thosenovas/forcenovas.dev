@@ -2906,6 +2906,31 @@ html.has-rail main.pano-page[data-m-strip] {
 	opacity: 0.5;
 }
 
+/* the cursor after the address, blinking like a terminal's */
+.home-title .title-cursor {
+	margin-left: 0.06em;
+	animation: title-cursor-blink 1.06s steps(1, end) infinite;
+	filter: brightness(0.5);
+	opacity: 0.5;
+}
+
+@keyframes title-cursor-blink {
+	0%,
+	49% {
+		opacity: 1;
+	}
+	50%,
+	100% {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.home-title .title-cursor {
+		animation: none;
+	}
+}
+
 /* (on a phone the picture's a tile of its own, under the name: see
    .home-start in Homepage.tsx. The name has the column to itself, and
    fills it.) */

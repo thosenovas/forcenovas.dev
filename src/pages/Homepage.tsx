@@ -300,6 +300,11 @@ function Homepage(this: FC) {
 							forcenovas
 							{/* (the rest of the address, set back: the name's the title) */}
 							<span class="title-tld">.dev</span>
+							{/* a terminal's cursor, blinking after the address */}
+							<span class="title-cursor" aria-hidden="true">
+								_
+							</span>
+							
 						</a>
 					</h1>
 				</PanoramaTitle>
@@ -376,6 +381,7 @@ function Homepage(this: FC) {
 									japanese knowledge. have good time looking through this website!
 								<p>ㅤㅤㅤㅤㅤㅤ</p>
 								</p>
+
 							</div>
 							<div class="about-more">
 								<nav class="about-nav" aria-labelledby="jump-to">
