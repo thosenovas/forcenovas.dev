@@ -137,7 +137,7 @@ function GithubCard(this: FC) {
 		};
 	};
 
-	const fallbackUrl = "https://github.com/thosenovas";
+
 
 	return (
 		<div
@@ -162,7 +162,7 @@ function GithubCard(this: FC) {
 				</button>
 				<a
 					href={use(state.view).map((v) =>
-						v.kind === "loaded" && v.data.profile.url ? v.data.profile.url : fallbackUrl
+						v.kind === "loaded" && v.data.profile.url 
 					)}
 					target="_blank"
 					rel="me"
