@@ -283,6 +283,19 @@ html.has-rail body {
 	overflow-y: clip;
 	z-index: -1;
 	pointer-events: none;
+	/* The weather behind the page stays out of sight for a second and then
+	   comes in over a quarter of one, so the sky's shaders and the first
+	   frames of rain and snow are drawn before any of it is seen. */
+	animation: page-bg-in 0.25s linear 1s both;
+}
+
+@keyframes page-bg-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
 }
 
 /* Without a rail there's nothing past the window to reach, and the home

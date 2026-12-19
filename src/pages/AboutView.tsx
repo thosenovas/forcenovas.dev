@@ -383,7 +383,7 @@ export function AboutView(this: FC) {
 
 	return (
 		<Page kind="pivot">
-			<title>site info – bomberfish.ca</title>
+			<title>site info – forcenovas.dev</title>
 			<div class="layout-container">
 				<SiteNav active="about" />
 				<div class="main-content about-page">
