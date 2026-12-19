@@ -1,1 +1,1 @@
-forcenovas portfolio site, based at bomberfish.ca source code. test server is avaliable from test.forcenovas.dev, but be aware that i'll edit ts shit for about 2 months, soo don't say any criticism to my address.
+forcenovas portfolio site, based at bomberfish.ca source code. test server is avaliable from [forcenovas.dev](https://forcenovas.dev), but be aware that i'll edit ts shit for about 2 months, soo don't say any criticism to my address.
