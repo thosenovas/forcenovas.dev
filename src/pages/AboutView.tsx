@@ -403,7 +403,7 @@ export function AboutView(this: FC) {
 								</a>
 								, a small and utilitarian web framework,
 								<a target="_blank" href="https://github.com/bomberfish/metro-dreamland"> metro-dreamland</a>
-								, a <a target="_blank" href="https://github.com/bomberfish/">bomberfish's</a> ui library, and
+								, a <a target="_blank" href="https://github.com/bomberfish/">bomberfish's</a> ui library and
 								<a target="_blank" href="https://github.com/bomberfish/bomberfish.ca"> bomberfish.ca</a> source code.
 							</p>
 							<p>
@@ -412,7 +412,7 @@ export function AboutView(this: FC) {
 								also one of the objectives for me is to optimise ts website to point where it'll take twice smaller
 								resources then at start of development.
 							</p>
-							<p>this site is also open source (and based at MIT license), so you can find the source code <a target="_blank" href="https://github.com/thosenovas/thosenovas.dev">here</a>.</p>
+							<p>this site is also open source (and based at MIT license), so you can find the source code <a target="_blank" href="https://github.com/thosenovas/forcenovas.dev">here</a>.</p>
 						</section>
 
 						<section data-m-feather>
