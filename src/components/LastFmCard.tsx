@@ -340,9 +340,9 @@ function paletteGradient(palette: Lab[], n: number): string[] {
 	return out;
 }
 
-// A deep, modestly vivid version of the palette for the tile itself. The
-// card stays a Last.fm-red tile and only takes a hint of this (style.css
-// mixes it in), so the white ink keeps its contrast whatever the cover is.
+// The cover's colour for the tile itself: the palette's hue and chroma,
+// with the lightness pinned to a range dark enough for the card's white ink
+// to keep its contrast whatever the artwork is.
 function tileTint(palette: Lab[]): string | null {
 	if (!palette.length) return null;
 	let L = 0;
@@ -1319,7 +1319,7 @@ function LastFmCard(this: FC) {
 	// art URL -> one colour per bar (empty when the art couldn't be read:
 	// the waveform just keeps its default colours)
 	const palettes = new Map<string, string[]>();
-	// art URL -> the colour the tile itself leans towards (see tileTint)
+	// art URL -> the cover's colour for the tile itself (see tileTint)
 	const tints = new Map<string, string>();
 	const paletteLoads = new Set<string>();
 
@@ -1350,17 +1350,21 @@ function LastFmCard(this: FC) {
 			.finally(() => syncPlayer());
 	};
 
-	// colour each bar (all three rows) and tint the tile once its card's
-	// palette is in (or back to the plain Last.fm red when there's no art)
+	// colour each bar (all three rows) and give the card its cover's colour
+	// once the palette is in (style.css eases it over; while a new cover is
+	// still being read the old colour stays, and with no art it goes back
+	// to Last.fm red)
 	const applyPalette = (el: HTMLElement) => {
 		const art = el.dataset.art;
 		const colors = art ? palettes.get(art) : undefined;
 		const card = el.closest<HTMLElement>(".lastfm-card");
-		const tint = art ? tints.get(art) : undefined;
-		if (card && card.dataset.tint !== (tint || "")) {
-			card.dataset.tint = tint || "";
-			if (tint) card.style.setProperty("--cover-tint", tint);
-			else card.style.removeProperty("--cover-tint");
+		if (card && (!art || palettes.has(art))) {
+			const tint = (art ? tints.get(art) : "") || "";
+			if (card.dataset.tint !== tint) {
+				card.dataset.tint = tint;
+				if (tint) card.style.setProperty("--cover-tint", tint);
+				else card.style.removeProperty("--cover-tint");
+			}
 		}
 		if (!colors?.length || el.dataset.palette === art) return;
 		el.dataset.palette = art;

@@ -38,11 +38,22 @@
 	--tile-bg: #5865f2;
 }
 
-/* The Last.fm tile keeps its brand red, but leans towards the cover on
-   screen: LastFmCard reads the artwork's palette and sets --cover-tint, and
-   this lets only a little of it through (so the white ink still reads). */
+/* The Last.fm tile takes the colour LastFmCard finds in the cover art
+   (--cover-tint, set from the artwork's palette) with Last.fm's red as its
+   colour until then or when there is no art to read. Registering the custom
+   property as a colour lets the tile ease from one cover's colour to the
+   next instead of snapping. */
+@property --cover-tint {
+	syntax: "<color>";
+	inherits: false;
+	initial-value: #d4111e;
+}
+
 .lastfm-card {
-	--tile-bg: color-mix(in srgb, var(--cover-tint, #d4111e) 80%, #d4111e);
+	--tile-bg: var(--cover-tint);
+	transition:
+		--reveal-fill 166ms linear,
+		--cover-tint 0.6s ease;
 }
 
 /* ==========================================================================
