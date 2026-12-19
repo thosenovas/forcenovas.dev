@@ -1,4 +1,4 @@
-// The weather over the page: Minsk's, as Environment Canada
+// The weather over the page: Minsk's, as OpenWeather + OpenMeteo
 // has it (siteapi's /v1/weather), and what that makes of the background.
 //
 // Everything that draws the background reads one thing from here, the
