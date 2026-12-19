@@ -921,7 +921,7 @@ export const pretending = () => (override != null && !aside) || glimpse != null;
 /** Whether it's a part of the forecast that's showing (preview()), not now. */
 export const previewing = () => glimpse != null;
 
-/** What Environment Canada says it's doing, whatever's been picked; null if it hasn't said. */
+/** What weather api says it's doing, whatever's been picked; null if it hasn't said. */
 export const reported = () =>
 	latest.live
 		? {

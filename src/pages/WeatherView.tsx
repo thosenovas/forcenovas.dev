@@ -39,7 +39,7 @@ import type { WeatherResponse } from "../lib/siteapi";
 // column there), with the ruler (below) docked along the bottom of the
 // screen: the stylesheet's doing.
 //
-// The numbers are Environment Canada's for Minsk, by way of
+// The numbers are OpenWeather/Open-Meteo's for Minsk, by way of
 // siteapi (src/lib/weather/index.ts keeps the last report); the cloud
 // levels are the airport's. None of it is known on the server, so the page
 // comes with its headings and is filled in here (fill(), below), again
@@ -477,7 +477,7 @@ function WeatherView(this: FC) {
 		const sky = scene();
 		const picked = forced();
 		if (!data) {
-			put("cond", "waiting to hear from environment canada…");
+			put("cond", "waiting to hear from OpenWeather/Open-Meteo…");
 			return;
 		}
 		const now = data.current;
