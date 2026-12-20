@@ -224,6 +224,23 @@ html:root {
 	}
 }
 
+/* The homepage is a fixed start-screen canvas: scrolling belongs to the
+   panorama horizontally, not to the page vertically. Keep it tied to the
+   viewport even when the browser shows its own classic scrollbar. */
+@media (min-width: 37.5rem) and (min-height: 36rem) {
+	html:has(.home-page) {
+		overflow: hidden;
+	}
+
+	.home-page .pano {
+		scrollbar-width: none;
+	}
+
+	.home-page .pano::-webkit-scrollbar {
+		display: none;
+	}
+}
+
 /* Page background sizes. On body rather than html on purpose: the CSS
    build (postcss-preset-env) bakes a static fallback for every var() it
    can resolve from html/:root, and for these (they depend on --rail-l/r,

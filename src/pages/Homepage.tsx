@@ -267,7 +267,7 @@ function Homepage(this: FC) {
 	);
 
 	return (
-		<main class="pano-page" data-m-page="pano">
+		<main class="pano-page home-page" data-m-page="pano">
 			<title>forcenovas.dev</title>
 			<Panorama>
 				<PanoramaTitle class="page-header home-title">
