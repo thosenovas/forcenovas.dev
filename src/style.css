@@ -429,6 +429,15 @@ html[data-backdrop="sky"] .page-bg-photo::after {
 	);
 }
 
+/* A light wash of the chosen accent over the page background. The colour
+   comes from --accent-hsl, so preset and custom accents both work. */
+.page-bg-accent {
+	position: absolute;
+	inset: 0;
+	background-color: hsla(var(--accent-hsl), 0.1);
+	transition: background-color 0.7s ease;
+}
+
 /* a window-sized layer that stays put on screen, for the rain */
 .page-bg-fixed {
 	position: absolute;
