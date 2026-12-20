@@ -798,7 +798,13 @@ function WeatherView(this: FC) {
 		// (a look ahead is this page's: leaving it is back to now, for the
 		// sky behind every other page)
 		const leaving = new MutationObserver(() => {
-			if (this.root?.isConnected) return;
+			if (this.root?.isConnected) {
+				// (the page was put in after mount(), which is where it's
+				// first seen on screen)
+				shown = true;
+				return;
+			}
+			// (not yet shown: a page that's only been made, not put anywhere)
 			if (!shown) return;
 			leaving.disconnect();
 			window.removeEventListener("weatherchange", fill);
