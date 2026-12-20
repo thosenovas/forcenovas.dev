@@ -110,7 +110,6 @@ function Homepage(this: FC) {
 	// sentence isn't in the page as it's served: it's written here, so that
 	// without scripting (no sky, no weather page, no clock that goes) there's
 	// nothing of it at all.
-	let shown = false; // this page has been on screen
 	const sayWeather = () => {
 		const line = this.root?.querySelector<HTMLElement>(".weather-line");
 		if (line && !line.firstChild) {
@@ -128,13 +127,9 @@ function Homepage(this: FC) {
 			startClock();
 		}
 		const link = line?.querySelector<HTMLElement>(".weather-now");
-		// (left the page: stop listening. Not just "not on the page", though:
-		// a page is made before it's put there.)
-		if (this.root?.isConnected) shown = true;
-		else if (shown) {
-			window.removeEventListener("weatherchange", sayWeather);
-			return;
-		}
+		// (left the page: the router keeps the page and puts it back without
+		// mounting it again, so the listener stays for the life of the page;
+		// a change while it's off screen is written down for when it's back)
 		tellWeather();
 		const now = reported();
 		if (!link || !now || !now.condition) return;
@@ -163,9 +158,11 @@ function Homepage(this: FC) {
 	});
 	const tick = () => {
 		const clock = this.root?.querySelector<HTMLTimeElement>("time.clock");
-		// (left the page: stop, until it's back)
+		// (left the page: the router keeps it and puts it back without
+		// mounting it again, so keep the clock's place in the chain and
+		// draw again once it's back in a document)
 		if (!clock?.isConnected) {
-			ticking = 0;
+			ticking = window.setTimeout(tick, 1000);
 			return;
 		}
 		const now = new Date();
@@ -270,7 +267,7 @@ function Homepage(this: FC) {
 	);
 
 	return (
-		<main class="pano-page" data-m-page="pano">
+		<main class="pano-page home-page" data-m-page="pano">
 			<title>forcenovas.dev</title>
 			<Panorama>
 				<PanoramaTitle class="page-header home-title">

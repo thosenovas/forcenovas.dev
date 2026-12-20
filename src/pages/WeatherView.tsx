@@ -39,7 +39,7 @@ import type { WeatherResponse } from "../lib/siteapi";
 // column there), with the ruler (below) docked along the bottom of the
 // screen: the stylesheet's doing.
 //
-// The numbers are Environment Canada's for Minsk, by way of
+// The numbers are OpenWeather/Open-Meteo's for Minsk, by way of
 // siteapi (src/lib/weather/index.ts keeps the last report); the cloud
 // levels are the airport's. None of it is known on the server, so the page
 // comes with its headings and is filled in here (fill(), below), again
@@ -477,7 +477,7 @@ function WeatherView(this: FC) {
 		const sky = scene();
 		const picked = forced();
 		if (!data) {
-			put("cond", "waiting to hear from environment canada…");
+			put("cond", "waiting to hear from OpenWeather/Open-Meteo…");
 			return;
 		}
 		const now = data.current;
@@ -798,7 +798,13 @@ function WeatherView(this: FC) {
 		// (a look ahead is this page's: leaving it is back to now, for the
 		// sky behind every other page)
 		const leaving = new MutationObserver(() => {
-			if (this.root?.isConnected) return;
+			if (this.root?.isConnected) {
+				// (the page was put in after mount(), which is where it's
+				// first seen on screen)
+				shown = true;
+				return;
+			}
+			// (not yet shown: a page that's only been made, not put anywhere)
 			if (!shown) return;
 			leaving.disconnect();
 			window.removeEventListener("weatherchange", fill);

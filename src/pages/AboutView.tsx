@@ -8,7 +8,6 @@ import {
 	Slider,
 	Tile,
 	TileLabel,
-	Tiles,
 	type Material,
 	material,
 	placeSlider,
@@ -52,89 +51,6 @@ import {
 } from "../lib/weather/gpu";
 import { airTint } from "../lib/weather/sky";
 
-const archives = [
-	{
-		version: "v1.0",
-		date: "20221208174845",
-	},
-	{
-		version: "v2.0",
-		date: "20230329131753",
-	},
-	{
-		version: "v2.5",
-		date: "20230601000329",
-	},
-	{
-		version: "v3.0",
-		date: "20231228101224",
-	},
-	{
-		version: "v4.0",
-		date: "20240215120000",
-		origin: "https://bomberfish.neocities.org/",
-	},
-	{
-		version: "v5.0",
-		date: "20240510145230",
-	},
-	{
-		version: "v5.1",
-		date: "20240512001802",
-	},
-	{
-		version: "v5.1.1",
-		date: "20240711023745",
-	},
-	{
-		version: "v5.2",
-		date: "20240918135402",
-	},
-	{
-		version: "v5.2.1",
-		date: "20241007023446",
-	},
-	{
-		version: "v5.2.2",
-		date: "20250121010540",
-	},
-	{
-		version: "v5.3",
-		date: "20250330171906",
-	},
-	{
-		version: "v5.4.1",
-		date: "20251014143924id_",
-	},
-	{
-		version: "v6.2.0",
-		date: "20251031190526",
-	},
-	{
-		version: "v7.0.3",
-		date: "20251122233719",
-	},
-	{
-		version: "v8.0.0",
-		date: "20251225232714",
-	},
-	{
-		version: "v9.3.2",
-		date: "20260328000543",
-	},
-	{
-		version: "v10.1.0",
-		date: "20260930175255",
-	},
-	{
-		version: "v10.3.0",
-		date: "20261101010933",
-	},
-	{
-		version: "v11.0.5",
-		date: "20261108064555"
-	}
-];
 
 // the surface and text colours, darkest to lightest
 const colors = [
@@ -467,7 +383,7 @@ export function AboutView(this: FC) {
 
 	return (
 		<Page kind="pivot">
-			<title>site info – bomberfish.ca</title>
+			<title>site info – forcenovas.dev</title>
 			<div class="layout-container">
 				<SiteNav active="about" />
 				<div class="main-content about-page">
@@ -477,7 +393,7 @@ export function AboutView(this: FC) {
 					<div data-m-content>
 						<section class="about-prose" data-m-feather>
 							<p>
-								i built this website using{" "}
+								this site was done using{" "}
 								<a
 									href="https://dreamland.js.org"
 									target="_blank"
@@ -485,16 +401,18 @@ export function AboutView(this: FC) {
 								>
 									dreamland.js
 								</a>
-								, a small and utilitarian web framework with full reactivity.
-								i'm also using <a target="_blank" href="https://github.com/bomberfish/metro-dreamland">metro-dreamland</a>,
-								my own custom ui library built to recreate the metro ui from windows phone 7/8 and windows 8.
+								, a small and utilitarian web framework,
+								<a target="_blank" href="https://github.com/bomberfish/metro-dreamland"> metro-dreamland</a>
+								, a <a target="_blank" href="https://github.com/bomberfish/">bomberfish's</a> ui library and
+								<a target="_blank" href="https://github.com/bomberfish/bomberfish.ca"> bomberfish.ca</a> source code.
 							</p>
 							<p>
-								for typography, the site is done up with segoe ui variable, with cascadia mono as the 
-								font for code. emoji are the set from windows 10 1903, and the symbols are a custom mix 
-								of various symbols from windows 8-10 and some roughly matched material symbols.
+								i should mark that i use those libraries only just as base for this website, so it'll rapidly
+								change in next 2 months and thats why you should not criticise me (at least at ts point of development).
+								also one of the objectives for me is to optimise ts website to point where it'll take twice smaller
+								resources then at start of development.
 							</p>
-							<p>this site is also open source, and you can find the source code <a target="_blank" href="https://github.com/bomberfish/bomberfish.ca">here</a>.</p>
+							<p>this site is also open source (and based at MIT license), so you can find the source code <a target="_blank" href="https://github.com/thosenovas/forcenovas.dev">here</a>.</p>
 						</section>
 
 						<section data-m-feather>
@@ -668,33 +586,7 @@ export function AboutView(this: FC) {
 							</div>
 						</section>
 
-						<section data-m-feather>
-							<h2>archive of previous versions</h2>
-							<p>
-								versioning started with v6.0.0. previous versioning applied
-								retroactively.
-							</p>
-							<Tiles class="archive-tiles">
-								{archives.map((archive) => {
-									const broken = archive.date.endsWith("id_");
-									return (
-										<Tile
-											href={`https://web.archive.org/web/${archive.date}/${archive.origin || "https://bomberfish.ca/"}`}
-											color={broken ? "chrome" : "accent"}
-											class="archive-tile"
-											w={1}
-											h={1}
-											feather={false}
-										>
-											<span class="archive-version">{archive.version}</span>
-											<TileLabel>
-												{broken ? "(broken archive)" : archive.date.slice(0, 4)}
-											</TileLabel>
-										</Tile>
-									);
-								})}
-							</Tiles>
-						</section>
+
 
 						<section data-m-feather>
 							<h2>palette</h2>

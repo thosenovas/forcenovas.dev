@@ -1,4 +1,4 @@
-// The weather over the page: Minsk's, as Environment Canada
+// The weather over the page: Minsk's, as OpenWeather + OpenMeteo
 // has it (siteapi's /v1/weather), and what that makes of the background.
 //
 // Everything that draws the background reads one thing from here, the
@@ -921,7 +921,7 @@ export const pretending = () => (override != null && !aside) || glimpse != null;
 /** Whether it's a part of the forecast that's showing (preview()), not now. */
 export const previewing = () => glimpse != null;
 
-/** What Environment Canada says it's doing, whatever's been picked; null if it hasn't said. */
+/** What weather api says it's doing, whatever's been picked; null if it hasn't said. */
 export const reported = () =>
 	latest.live
 		? {
