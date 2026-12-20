@@ -15,11 +15,12 @@
 // there: every tile carries a little drift, a row of heights along its top
 // edge that each landing adds to and that slumps under its own weight (so
 // it's a smooth bank, not a bar chart), deeper where more has landed,
-// rounded off at the ends. It thaws slowly all the while, so how deep it
-// lies follows how hard it's snowing, and when the snow stops it goes:
-// the weather here changes at a stroke (it's picked on the about page, or
-// the next report says something else), so what's in the air fades out
-// in a second rather than taking half a minute to finish falling.
+// rounded off at the ends. It stays while it's snowing (a thaw slower than
+// what lands would leave none of it on the tiles after a minute or two),
+// and when the snow stops it goes: the weather here changes at a stroke
+// (it's picked on the about page, or the next report says something else),
+// so what's in the air fades out in a second rather than taking half a
+// minute to finish falling.
 // A page that's opened into falling snow has some on it already.
 //
 // Wet snow (when it's mixed with rain) is heavy: it comes straight down,
@@ -35,8 +36,7 @@ const EDDY = 30; // px/s, the swirls
 const SETTLE = 0.6; // share of the flakes at the page's depth that land
 const COLUMN = 3; // px: how finely a drift is kept
 const DEPTH = 6; // px: about how deep it gets (at a 900px window)
-const THAW = 0.035; // px/s it sinks while it's snowing...
-const THAW_AFTER = 2.6; // ...and once it's stopped: gone in a couple of seconds
+const THAW_AFTER = 2.6; // px/s it sinks once it's stopped: gone in a couple of seconds
 const CLEAR_S = 1.1; // how long what's still in the air takes to fade, then
 const THAW_WET = 1.1;
 const VARIANTS = 6;
@@ -334,7 +334,7 @@ export function createSnow() {
 			flakes.length = kept;
 
 			// the drifts: slump, and thaw
-			const thaw = (amount > 0 ? (wet ? THAW_WET : THAW) : THAW_AFTER) * dt;
+			const thaw = (amount > 0 ? (wet ? THAW_WET : 0) : THAW_AFTER) * dt;
 			const slump = Math.min(0.24, dt * 9);
 			lying = false;
 			for (const s of air.surfaces) {
