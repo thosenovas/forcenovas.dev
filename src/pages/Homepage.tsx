@@ -205,23 +205,29 @@ function Homepage(this: FC) {
 			) as HTMLElement;
 			start.querySelector(".me-tile")?.after(tile);
 		}
+		const weatherTiles = [
+			tile,
+			...(this.root?.querySelectorAll<HTMLElement>(".live-weather-tile") ?? []),
+		];
 		const sky = scene();
 		const temperature = sky.temperature ?? reported()?.temperature ?? null;
-		tile
-			.querySelector(".weather-tile-glyph")!
-			.replaceChildren(
-				weatherGlyph(
-					glyphFor(sky.kind, sky.condition, sky.intensity, sky.day < 0.35)
-				) as Node
-			);
-		tile.querySelector(".tile-count")!.textContent =
-			temperature == null ? "" : `${Math.round(temperature)}°`;
 		const words = sky.condition?.toLowerCase();
-		tile.querySelector(".tile-label")!.textContent = words || "minsk";
-		tile.setAttribute(
-			"aria-label",
-			`the weather in minsk${words ? `: ${words}` : ""}`
-		);
+		for (const weatherTile of weatherTiles) {
+			weatherTile
+				.querySelector(".weather-tile-glyph")!
+				.replaceChildren(
+					weatherGlyph(
+						glyphFor(sky.kind, sky.condition, sky.intensity, sky.day < 0.35)
+					) as Node
+				);
+			weatherTile.querySelector(".tile-count")!.textContent =
+				temperature == null ? "" : `${Math.round(temperature)}°`;
+			weatherTile.querySelector(".tile-label")!.textContent = words || "minsk";
+			weatherTile.setAttribute(
+				"aria-label",
+				`the weather in minsk${words ? `: ${words}` : ""}`
+			);
+		}
 	};
 	this.cx.mount = () => {
 		if (import.meta.env.SSR) return;
@@ -418,6 +424,17 @@ function Homepage(this: FC) {
 							what i'm up to
 						</PanoramaHeading>
 						<Tiles class="live-stack">
+							<Tile
+								to="/weather"
+								color="accent"
+								class="live-weather-tile"
+								w={2}
+								h={2}
+							>
+								<span class="weather-tile-glyph" />
+								<TileCount />
+								<TileLabel>minsk</TileLabel>
+							</Tile>
 							<LastFmCard />
 							<SteamCard />
 							<GithubCard />
@@ -865,9 +882,9 @@ Homepage.style = css`
 			font-size: min(2.5rem, calc(var(--u) * 0.48));
 		}
 
-		/* the weather's: its picture in the top corner, the figures over
-		   the name */
-		.home-start :global(.weather-tile) :global(.weather-glyph) {
+		/* the weather tile in the phone start screen and status stack shares
+		   its live icon and temperature layout */
+		:global(.weather-tile, .live-weather-tile) :global(.weather-glyph) {
 			top: 0.55rem;
 			left: 0.6rem;
 			width: min(3rem, calc(var(--u) * 0.6));

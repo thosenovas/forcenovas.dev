@@ -3045,6 +3045,13 @@ html.has-rail main.pano-page[data-m-strip] {
 	}
 }
 
+/* The live weather is hidden where the phone's start screen already has
+   its own weather tile. On the wide start screen it fills the spare square
+   beside Last.fm. */
+.live-weather-tile {
+	display: none;
+}
+
 /* ---- the live tiles' places (what i'm up to) ----
    start mode: last.fm and fediverse above, steam and github below, staggered.
    The grid is the usual seven columns cut in half, so that the row below
@@ -3062,6 +3069,30 @@ html.has-rail main.pano-page[data-m-strip] {
 
 	.pano .live-stack > .lastfm-card {
 		grid-area: 1 / 1 / span 2 / span 8;
+	}
+
+	.pano .live-stack > .live-weather-tile {
+		display: block;
+		grid-area: 2 / 9 / span 1 / span 4;
+	}
+
+	.live-weather-tile .weather-glyph {
+		top: 0.45rem;
+		left: 0.5rem;
+		width: min(2rem, calc(var(--u) * 0.42));
+		height: auto;
+		aspect-ratio: 24 / 26;
+		stroke-width: 1.2;
+	}
+
+	.live-weather-tile .tile-count {
+		left: 0.5rem;
+		bottom: 1.35rem;
+		font-family: var(--font-display);
+		font-size: min(2.2rem, calc(var(--u) * 0.46));
+		font-weight: 200;
+		line-height: 1;
+		letter-spacing: -0.04em;
 	}
 
 	.pano .live-stack > .mastodon-card {
