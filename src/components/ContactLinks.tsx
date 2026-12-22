@@ -5,7 +5,7 @@ export default function ContactLinks(this: FC) {
 		<span class="contact-links">
 			<span class="tooltip-wrapper">
 				<a
-					href="https://x.com/bomberfish77"
+					href="https://x.com/forcenova_"
 					target="_blank"
 					rel="me"
 					referrer-policy="unsafe-url"
@@ -13,27 +13,27 @@ export default function ContactLinks(this: FC) {
 				>
 					X
 				</a>
-				<span class="tooltip">@bomberfish77</span>
+				<span class="tooltip">@forcenova_</span>
 			</span>
 			<span class="sep">/</span>
 			<span class="tooltip-wrapper">
-				<a href="mailto:me@bomberfish.ca" class="contact-item">
+				<a href="mailto:me@forcenovas.dev" class="contact-item">
 					email
 				</a>
-				<span class="tooltip">me@bomberfish.ca</span>
+				<span class="tooltip">me@forcenovas.dev</span>
 			</span>
 			<span class="sep">/</span>
 			<span class="tooltip-wrapper">
 				<a
-					href="https://wetdry.world/@fish"
+					href="https://steamcommunity.com/profiles/76561199401549352/images/"
 					target="_blank"
 					rel="me"
 					referrer-policy="unsafe-url"
 					class="contact-item"
 				>
-					fediverse
+					steam artwork
 				</a>
-				<span class="tooltip">@fish@wetdry.world</span>
+				<span class="tooltip">spaceone</span>
 			</span>
 		</span>
 	);
