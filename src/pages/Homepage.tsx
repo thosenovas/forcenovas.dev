@@ -24,7 +24,7 @@ import {
 	Tiles,
 } from "metro-dreamland";
 import { projects } from "../Projects";
-import { reported, scene } from "../lib/weather/index";
+import { forecast, reported, scene } from "../lib/weather/index";
 import { glyphFor, weatherGlyph } from "../components/WeatherGlyph";
 import { blogPosts, coverStyle, formatPostDate } from "../lib/blog";
 
@@ -205,13 +205,13 @@ function Homepage(this: FC) {
 			) as HTMLElement;
 			start.querySelector(".me-tile")?.after(tile);
 		}
-		const weatherTiles = [
-			tile,
-			...(this.root?.querySelectorAll<HTMLElement>(".live-weather-tile") ?? []),
-		];
+		const liveTile = this.root?.querySelector<HTMLElement>(".live-weather-tile");
+		const weatherTiles = [tile, ...(liveTile ? [liveTile] : [])];
 		const sky = scene();
-		const temperature = sky.temperature ?? reported()?.temperature ?? null;
+		const observation = reported();
+		const temperature = sky.temperature ?? observation?.temperature ?? null;
 		const words = sky.condition?.toLowerCase();
+		const observedCondition = observation?.condition?.toLowerCase();
 		for (const weatherTile of weatherTiles) {
 			weatherTile
 				.querySelector(".weather-tile-glyph")!
@@ -222,11 +222,49 @@ function Homepage(this: FC) {
 				);
 			weatherTile.querySelector(".tile-count")!.textContent =
 				temperature == null ? "" : `${Math.round(temperature)}°`;
-			weatherTile.querySelector(".tile-label")!.textContent = words || "minsk";
+			const label = weatherTile.querySelector<HTMLElement>(".tile-label");
+			if (label) label.textContent = observedCondition || "minsk";
+			const condition = weatherTile.querySelector<HTMLElement>(".live-weather-condition");
+			if (condition) condition.textContent = observedCondition || "current conditions";
 			weatherTile.setAttribute(
 				"aria-label",
 				`the weather in minsk${words ? `: ${words}` : ""}`
 			);
+		}
+
+		if (liveTile) {
+			const data = forecast();
+			const now = Date.now();
+			const hours = (data?.hourly ?? [])
+				.map((hour) => ({ hour, at: hour.time ? Date.parse(hour.time) : NaN }))
+				.filter(({ at }) => Number.isFinite(at) && at > now)
+				.sort((a, b) => a.at - b.at)
+				.slice(0, 4);
+			const forecastEl = liveTile.querySelector<HTMLElement>(".live-weather-forecast");
+			const hoursEl = liveTile.querySelector<HTMLElement>(".live-weather-hours");
+			if (forecastEl && hoursEl) {
+				hoursEl.replaceChildren(
+					...hours.map(({ hour, at }) => {
+						const item = document.createElement("span");
+						item.className = "live-weather-hour";
+						const time = document.createElement("time");
+						time.dateTime = hour.time!;
+						time.textContent = new Intl.DateTimeFormat("en-GB", {
+							timeZone: "Europe/Minsk",
+							hour: "2-digit",
+						}).format(at);
+						const icon = weatherGlyph(
+							glyphFor(hour.kind, hour.condition, hour.intensity, sky.day < 0.35)
+						) as Node;
+						const temp = document.createElement("span");
+						temp.className = "live-weather-hour-temp";
+						temp.textContent = hour.temperature == null ? "–" : `${Math.round(hour.temperature)}°`;
+						item.append(time, icon, temp);
+						return item;
+					})
+				);
+				forecastEl.hidden = !hours.length;
+			}
 		}
 	};
 	this.cx.mount = () => {
@@ -431,9 +469,19 @@ function Homepage(this: FC) {
 								w={2}
 								h={2}
 							>
-								<span class="weather-tile-glyph" />
-								<TileCount />
-								<TileLabel>minsk</TileLabel>
+								<span class="live-weather-current">
+									<span class="live-weather-place">
+										<span class="material-symbols" aria-hidden="true">location_on</span>
+										Minsk
+									</span>
+									<span class="weather-tile-glyph" />
+									<TileCount />
+									<span class="live-weather-condition" />
+								</span>
+								<span class="live-weather-forecast">
+									<span class="live-weather-forecast-title">next 4 hours</span>
+									<span class="live-weather-hours" />
+								</span>
 							</Tile>
 							<LastFmCard />
 							<SteamCard />
@@ -882,9 +930,9 @@ Homepage.style = css`
 			font-size: min(2.5rem, calc(var(--u) * 0.48));
 		}
 
-		/* the weather tile in the phone start screen and status stack shares
-		   its live icon and temperature layout */
-		:global(.weather-tile, .live-weather-tile) :global(.weather-glyph) {
+		/* the weather's: its picture in the top corner, the figures over
+		   the name */
+		.home-start :global(.weather-tile) :global(.weather-glyph) {
 			top: 0.55rem;
 			left: 0.6rem;
 			width: min(3rem, calc(var(--u) * 0.6));
