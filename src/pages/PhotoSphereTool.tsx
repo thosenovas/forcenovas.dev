@@ -35,7 +35,7 @@ export default function PhotoSphereTool(this: FC) {
 	return (
 		<main>
 			<link rel="stylesheet" href="/legacy.css" />
-			<title>photosphere viewer – bomberfish.ca</title>
+			<title>photosphere viewer – forcenovas.dev</title>
 			<h2>photosphere viewer</h2>
 
 			<div>

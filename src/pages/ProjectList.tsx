@@ -18,7 +18,7 @@ const orderedProjects = [
 function ProjectList(this: FC) {
 	return (
 		<Page kind="pivot">
-			<title>projects – bomberfish.ca</title>
+			<title>projects – forcenovas.dev</title>
 			<div class="layout-container">
 				<SiteNav active="projects" />
 				<div class="main-content">

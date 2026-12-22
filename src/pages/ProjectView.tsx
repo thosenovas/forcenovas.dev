@@ -32,7 +32,7 @@ function ProjectView(this: FC<{ project: ProjectCardDetails }>) {
 
 	return (
 		<Page kind="page">
-			<title>{project.title} – bomberfish.ca</title>
+			<title>{project.title} – forcenovas.dev</title>
 			<div class="layout-container">
 				<SiteNav active="projects" inside />
 				<div class="main-content project-view">

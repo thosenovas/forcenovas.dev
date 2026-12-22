@@ -26,7 +26,7 @@ function BlogPost(this: FC<BlogPostProps>) {
 	const { title, tags, description, date, slug } = this.metadata;
 	return (
 		<Page kind="page">
-			<title>{title} – bomberfish.ca</title>
+			<title>{title} – forcenovas.dev</title>
 			<div class="layout-container">
 				<SiteNav active="arts" inside />
 				<div class="main-content">

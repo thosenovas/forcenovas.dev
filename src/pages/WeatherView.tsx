@@ -820,7 +820,7 @@ function WeatherView(this: FC) {
 
 	return (
 		<main class="pano-page weather-page" data-m-page="pano" data-m-strip>
-			<title>weather – bomberfish.ca</title>
+			<title>weather – forcenovas.dev</title>
 			<meta
 				name="description"
 				content="The weather in Minsk, Belarus right now: what the sky behind the rest of the site is made from."

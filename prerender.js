@@ -81,6 +81,7 @@ entry.default("/");
 const paths = entry.router.ssgables();
 
 let template = await readFile(resolve("dist/static/index.html"), "utf8");
+const siteURL = "https://forcenovas.dev";
 
 // Use the exported blog metadata for OG tags
 const blogMetadataMap = new Map(
@@ -89,6 +90,15 @@ const blogMetadataMap = new Map(
 
 for (const [route, path] of paths) {
 	let rendered = await renderSsr(template, () => entry.default(route));
+	const canonical = `${siteURL}${route}`.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+	rendered = rendered.replace(
+		/<meta property="og:url" content="[^"]*" \/>/,
+		`<meta property="og:url" content="${canonical}" />`
+	);
+	rendered = rendered.replace(
+		"</head>",
+		`\t\t<link rel="canonical" href="${canonical}" />\n\t</head>`
+	);
 
 	// Inject OG meta tags for blog posts
 	const blogMatch = route.match(/^\/blog\/(.+)$/);
@@ -99,8 +109,8 @@ for (const [route, path] of paths) {
 			const ogTags = [];
 			const fullTitle = `${meta.title}`;
 			const ogImage = meta.image
-				? `https://bomberfish.ca${meta.image}`
-				: "https://bomberfish.ca/me.png";
+				? `https://forcenovas.dev${meta.image}`
+				: "https://forcenovas.dev/me.png";
 
 			ogTags.push(
 				`<meta property="og:title" content="${fullTitle.replace(/"/g, "&quot;")}" />`
@@ -110,14 +120,14 @@ for (const [route, path] of paths) {
 			);
 
 			ogTags.push(
-				`<meta property="og:url" content="https://bomberfish.ca${route}" />`
+				`<meta property="og:url" content="https://forcenovas.dev${route}" />`
 			);
 			ogTags.push(
-				`<meta name="twitter:url" content="https://bomberfish.ca${route}" />`
+				`<meta name="twitter:url" content="https://forcenovas.dev${route}" />`
 			);
 
-			ogTags.push(`<meta name="og:site_name" content="bomberfish.ca" />`);
-			ogTags.push(`<meta name="twitter:domain" content="bomberfish.ca" />`);
+			ogTags.push(`<meta property="og:site_name" content="forcenovas.dev" />`);
+			ogTags.push(`<meta name="twitter:domain" content="forcenovas.dev" />`);
 
 			ogTags.push(`<meta property="og:type" content="article" />`);
 
@@ -172,7 +182,6 @@ console.log(
 
 // Sitemap: every prerendered page. Posts get their date as lastmod, and the
 // blog index its newest post's; nothing else has a date worth giving.
-const siteURL = "https://bomberfish.ca";
 const xmlEscape = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const newestPost = [...blogMetadataMap.values()]
 	.map((post) => post.date)
@@ -205,7 +214,7 @@ await writeFile(
 );
 console.log(`Generated sitemap.xml (${sitemapUrls.length} pages).`);
 
-const blogURL = "https://bomberfish.ca/blog/";
+const blogURL = "https://forcenovas.dev/blog/";
 
 const mdxComponents = {
 	TransitionLink: ({ href, children, className, class: classAttr, ...props }) =>
@@ -264,8 +273,8 @@ async function mdxToHtml(content) {
 
 	// Make all relative URLs absolute
 	return html
-		.replace(/src="\/(?!\/)/g, 'src="https://bomberfish.ca/')
-		.replace(/href="\/(?!\/)/g, 'href="https://bomberfish.ca/');
+		.replace(/src="\/(?!\/)/g, 'src="https://forcenovas.dev/')
+		.replace(/href="\/(?!\/)/g, 'href="https://forcenovas.dev/');
 }
 
 const blogDir = resolve("src/blog");
@@ -307,11 +316,11 @@ const feed = new Feed({
 	link: blogURL,
 	language: "en",
 	feedLinks: {
-		rss2: "https://bomberfish.ca/feed.xml",
-		atom: "https://bomberfish.ca/atom.xml",
-		json: "https://bomberfish.ca/feed.json",
+		rss2: "https://forcenovas.dev/feed.xml",
+		atom: "https://forcenovas.dev/atom.xml",
+		json: "https://forcenovas.dev/feed.json",
 	},
-	author: { name: "bomberfish", link: "https://bomberfish.ca" },
+	author: { name: "bomberfish", link: "https://forcenovas.dev" },
 });
 
 // Create lite feed (no full content, for slow connections)
@@ -323,11 +332,11 @@ const feedLite = new Feed({
 	link: blogURL,
 	language: "en",
 	feedLinks: {
-		rss2: "https://bomberfish.ca/feed-lite.xml",
-		atom: "https://bomberfish.ca/atom-lite.xml",
-		json: "https://bomberfish.ca/feed-lite.json",
+		rss2: "https://forcenovas.dev/feed-lite.xml",
+		atom: "https://forcenovas.dev/atom-lite.xml",
+		json: "https://forcenovas.dev/feed-lite.json",
 	},
-	author: { name: "bomberfish", link: "https://bomberfish.ca" },
+	author: { name: "bomberfish", link: "https://forcenovas.dev" },
 });
 
 for (const post of blogModules) {
@@ -339,7 +348,7 @@ for (const post of blogModules) {
 		description: post.description,
 		content: post.htmlContent || undefined,
 		date: post.date,
-		image: post.image ? `https://bomberfish.ca${post.image}` : undefined,
+		image: post.image ? `https://forcenovas.dev${post.image}` : undefined,
 	});
 
 	// Lite feed item (no content)
@@ -350,7 +359,7 @@ for (const post of blogModules) {
 		description: post.description,
 		content: undefined,
 		date: post.date,
-		image: post.image ? `https://bomberfish.ca${post.image}` : undefined,
+		image: post.image ? `https://forcenovas.dev${post.image}` : undefined,
 	});
 }
 

@@ -6,7 +6,7 @@ import SiteNav from "../components/SiteNav";
 function NotFoundView(this: FC) {
 	return (
 		<Page kind="page">
-			<title>404 – bomberfish.ca</title>
+			<title>404 – forcenovas.dev</title>
 			<div class="layout-container">
 				<SiteNav />
 				<div class="main-content not-found">
