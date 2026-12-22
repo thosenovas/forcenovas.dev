@@ -36,6 +36,7 @@ export default function PhotoSphereTool(this: FC) {
 		<main>
 			<link rel="stylesheet" href="/legacy.css" />
 			<title>photosphere viewer – forcenovas.dev</title>
+			<meta name="robots" content="noindex,follow" />
 			<h2>photosphere viewer</h2>
 
 			<div>

@@ -90,15 +90,25 @@ const blogMetadataMap = new Map(
 
 for (const [route, path] of paths) {
 	let rendered = await renderSsr(template, () => entry.default(route));
-	const canonical = `${siteURL}${route}`.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-	rendered = rendered.replace(
-		/<meta property="og:url" content="[^"]*" \/>/,
-		`<meta property="og:url" content="${canonical}" />`
-	);
-	rendered = rendered.replace(
-		"</head>",
-		`\t\t<link rel="canonical" href="${canonical}" />\n\t</head>`
-	);
+	const indexable = route !== "/tools/photosphere";
+	if (!indexable) {
+		rendered = rendered.replace(/<meta[^>]*name="robots"[^>]*>/, "");
+		rendered = rendered.replace(
+			"</head>",
+			`\t\t<meta name="robots" content="noindex,follow" />\n\t</head>`
+		);
+		rendered = rendered.replace(/<meta property="og:url" content="[^"]*" \/>/, "");
+	} else {
+		const canonical = `${siteURL}${route}`.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+		rendered = rendered.replace(
+			/<meta property="og:url" content="[^"]*" \/>/,
+			`<meta property="og:url" content="${canonical}" />`
+		);
+		rendered = rendered.replace(
+			"</head>",
+			`\t\t<link rel="canonical" href="${canonical}" />\n\t</head>`
+		);
+	}
 
 	// Inject OG meta tags for blog posts
 	const blogMatch = route.match(/^\/blog\/(.+)$/);
@@ -190,6 +200,7 @@ const newestPost = [...blogMetadataMap.values()]
 
 const sitemapUrls = paths
 	.map(([route]) => route)
+	.filter((route) => route !== "/tools/photosphere")
 	.sort()
 	.map((route) => {
 		const slug = route.match(/^\/blog\/(.+)$/)?.[1];
