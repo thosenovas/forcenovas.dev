@@ -143,9 +143,18 @@ export function webgpu(): Promise<GPUDevice | null> {
 				noWebgpu("only a software adapter");
 				return null;
 			}
+			// The sky samples rgba16float and r16float render targets with
+			// filtering samplers. Without this optional feature those pipelines
+			// are invalid, so use the WebGL fallback instead of failing later
+			// while the sky is being built.
+			const float16Filterable = "float16-filterable" as GPUFeatureName;
+			if (!adapter.features.has(float16Filterable)) {
+				noWebgpu("float16-filterable is required by the sky");
+				return null;
+			}
 			// (the timer's for knowing how long the sky takes to draw, so it
 			// can be drawn smaller if that's too long: skyGpu.ts)
-			const features: GPUFeatureName[] = [];
+			const features: GPUFeatureName[] = [float16Filterable];
 			if (adapter.features.has("timestamp-query")) features.push("timestamp-query");
 			const made = await adapter.requestDevice({ requiredFeatures: features });
 			made.lost.then((info) => {
