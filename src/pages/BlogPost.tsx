@@ -66,7 +66,7 @@ function BlogPost(this: FC<BlogPostProps>) {
 							</div>
 							<aside class="post-aside" data-m-feather>
 								<div class="post-end">
-									<span>
+									{/* <span>
 										<span class="material-symbols">rss_feed</span> Liked this
 										post? Subscribe to my blog:
 										<ul class="compact">
@@ -86,9 +86,9 @@ function BlogPost(this: FC<BlogPostProps>) {
 												</a>
 											</li>
 										</ul>
-									</span>
+									</span> */}
 									<span>
-										<span class="material-symbols">email</span> Or, get in
+										<span class="material-symbols">email</span> get in
 										touch:
 										<ContactLinks />
 									</span>

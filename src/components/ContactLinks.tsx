@@ -31,7 +31,7 @@ export default function ContactLinks(this: FC) {
 					referrer-policy="unsafe-url"
 					class="contact-item"
 				>
-					steam artwork
+					steam artworks
 				</a>
 				<span class="tooltip">spaceone</span>
 			</span>
