@@ -630,14 +630,20 @@ function Homepage(this: FC) {
 							)}
 							{otherPosts.map((post) => (
 								<Tile
-									to={`/blog/${post.slug}`}
+									to={`/arts/${post.slug}`}
 									color="magenta"
-									class="post-tile"
+									class={`post-tile${post.image ? " has-cover" : ""}`}
 									w={2}
 									h={2}
 									pw={2}
 									ph={2}
+									style={coverStyle(post.image)}
 								>
+									{post.image ? (
+										<span class="tile-cover" aria-hidden="true" />
+									) : (
+										false
+									)}
 									<span class="post-tile-text">
 										<span
 											class="post-tile-title"
@@ -843,6 +849,15 @@ Homepage.style = css`
 	.blog-tiles :global(.post-tile) {
 		overflow: hidden;
 		isolation: isolate;
+	}
+
+	.blog-tiles :global(.tile-cover) {
+		position: absolute;
+		inset: 0;
+		background-image: linear-gradient(hsla(var(--core-hsl), 0), hsla(var(--core-hsl), 0)), var(--cover-image);
+		background-position: center;
+		background-size: cover;
+		pointer-events: none;
 	}
 
 	.blog-tiles :global(.post-tile-text) {
