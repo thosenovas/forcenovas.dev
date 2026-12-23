@@ -613,6 +613,7 @@ body {
 	font-kerning: normal;
 	font-feature-settings: "kern";
 	text-rendering: optimizeLegibility;
+	text-shadow: 0 0 1em hsla(0, 0%, 100%, 0.3);
 	/* light type on black: without this macOS fattens it */
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
