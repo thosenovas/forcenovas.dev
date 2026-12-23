@@ -475,7 +475,7 @@ html[data-backdrop="sky"] .page-bg-photo::after {
 .page-bg-accent {
 	position: absolute;
 	inset: 0;
-	background-color: hsla(var(--accent-hsl), 0.04);
+	background-color: hsla(var(--accent-hsl), 0.1);
 	transition: background-color 0.7s ease;
 }
 

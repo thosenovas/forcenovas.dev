@@ -115,7 +115,7 @@ function Footer(this: FC<{}, FooterState>) {
 			<subt>
 				<span class="tooltip-wrapper" on:pointerenter={updateElapsed}>
 					<Link href="/siteinfo.html" class="router-link">
-						{"forcenovas.dev v" + __APP_VERSION__ + " (" + __COMMIT_HASH__ + ")"}
+						{"forcenovas.dev " + " (" + __COMMIT_HASH__ + ")"}
 					</Link>
 					<span class="tooltip top">{use(this.elapsed)}</span>
 				</span>
