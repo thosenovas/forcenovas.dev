@@ -7,9 +7,11 @@ import { startPageBg } from "./lib/pageBg";
 import { startAccent } from "./lib/accent";
 import { metroReady, startMetro } from "metro-dreamland";
 import { startProjectTiles } from "./lib/projectTiles";
-
+import { setAccent } from "./lib/accent";
+import { force } from "./lib/weather/index";
 startAccent();
 // before hydrating: its popstate listener has to be ahead of the router's
+setAccent("crimson");
 startMetro({
 	outlet: "#app main",
 	host: "#app",
@@ -26,7 +28,7 @@ startMetro({
 	// latching, which is off unless asked for)
 	wheelLatch: true,
 });
-
+force("snow", null);
 hydrate(
 	renderApp,
 	document.querySelector("#app")!,
