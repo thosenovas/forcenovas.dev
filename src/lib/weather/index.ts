@@ -921,10 +921,16 @@ export const pretending = () => (override != null && !aside) || glimpse != null;
 /** Whether it's a part of the forecast that's showing (preview()), not now. */
 export const previewing = () => glimpse != null;
 
-/** What weather api says it's doing, whatever's been picked; null if it hasn't said. */
+/**
+ * What weather api says it's doing, whatever's been picked; null if it hasn't said.
+ * Kind and intensity are here for the home weather tile, which shows the real
+ * weather even while the background is forced to snow.
+ */
 export const reported = () =>
 	latest.live
 		? {
+				kind: latest.kind,
+				intensity: latest.intensity,
 				condition: latest.condition,
 				temperature: latest.temperature,
 				attribution: latest.attribution,

@@ -208,18 +208,26 @@ function Homepage(this: FC) {
 		const liveTile = this.root?.querySelector<HTMLElement>(".live-weather-tile");
 		const weatherTiles = [tile, ...(liveTile ? [liveTile] : [])];
 		const sky = scene();
+		// scene() is the forced-snow background, not the real weather: the tile
+		// takes its icon and numbers from reported() (real API observation),
+		// using the neutral "live" glyph only until the first answer arrives.
 		const observation = reported();
-		const temperature = sky.temperature ?? observation?.temperature ?? null;
-		const words = sky.condition?.toLowerCase();
+		const temperature = observation?.temperature ?? null;
+		const words = observation?.condition?.toLowerCase();
 		const observedCondition = observation?.condition?.toLowerCase();
+		const glyph = observation
+			? glyphFor(
+					observation.kind,
+					observation.condition,
+					observation.intensity,
+					// (day or night still comes from the sky's clock, not the forced kind)
+					sky.day < 0.35
+				)
+			: "live";
 		for (const weatherTile of weatherTiles) {
 			weatherTile
 				.querySelector(".weather-tile-glyph")!
-				.replaceChildren(
-					weatherGlyph(
-						glyphFor(sky.kind, sky.condition, sky.intensity, sky.day < 0.35)
-					) as Node
-				);
+				.replaceChildren(weatherGlyph(glyph) as Node);
 			weatherTile.querySelector(".tile-count")!.textContent =
 				temperature == null ? "" : `${Math.round(temperature)}°`;
 			const label = weatherTile.querySelector<HTMLElement>(".tile-label");
