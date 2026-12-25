@@ -404,14 +404,14 @@ function Homepage(this: FC) {
 						<div class="about-column">
 							<div class="about-text" data-m-feather data-m-fit>
 								<p>
-									hi! i'm a chill guy w/ 3d art, ai engineering and computer
+									hi! i'm 17 y/o chill guy w/ 3d art, ai engineering and computer
 									engineering skills from minsk, belarus. love doing weird stuff
 									and making things easier with code and ai. {" "}
 									<span class="weather-line" />
                                 </p>
 								<p>
-									at this moment i only know js, c and python, but actually i want
-									to learn cpp or java at summer
+									at this moment i only know js, c and python, but want
+									to learn java this summer
 								</p>
 								<p>
 									i'm also familiar with bash, docker, sfm, minecraft, blender and photoshop, so
