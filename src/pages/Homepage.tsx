@@ -404,7 +404,7 @@ function Homepage(this: FC) {
 						<div class="about-column">
 							<div class="about-text" data-m-feather data-m-fit>
 								<p>
-									hi! i'm 17 y/o chill guy w/ 3d art, ai engineering and computer
+									hi! i'm an 17 y/o chill guy w/ 3d art, ai engineering and computer
 									engineering skills from minsk, belarus. love doing weird stuff
 									and making things easier with code and ai. {" "}
 									<span class="weather-line" />
