@@ -19,6 +19,10 @@ startMetro({
 	photo: ".page-bg-photo",
 	cover: ".page-bg-grain",
 	pivots: ["/projects", "/blog", "/siteinfo"],
+	entranceFade: {
+		from: 0.85,
+		duration: 300,
+	},
 	// (metro-dreamland's own tiles are flat; this site's are glass, unless
 	// someone's said otherwise on the about page. index.html has it in place
 	// before the first paint.)
