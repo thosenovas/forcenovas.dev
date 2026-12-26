@@ -1,4 +1,4 @@
-// Ice, in the rain's canvas (src/lib/weather/rain.ts runs it): the two ways it
+// Ice, in the precipitation canvas (src/lib/weather/precipitation.ts runs it): the two ways it
 // comes down.
 //
 // Pellets (ice pellets, and hail, which is the same thing bigger and

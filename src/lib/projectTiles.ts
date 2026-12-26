@@ -305,7 +305,30 @@ let shown = shownProject();
 // the project page just left, until its tile turns up (or it's too late)
 let leftFor: { slug: string; until: number } | null = null;
 
-function cameBack() {
+const PROJECT_MUTATION_SELECTOR = ".project-view, [data-m-keep^='project:']";
+
+function touchesProject(node: Node) {
+	return (
+		node instanceof Element &&
+		(node.matches(PROJECT_MUTATION_SELECTOR) ||
+			node.closest(PROJECT_MUTATION_SELECTOR) !== null ||
+			node.querySelector(PROJECT_MUTATION_SELECTOR) !== null)
+	);
+}
+
+function cameBack(records: MutationRecord[]) {
+	// Most mutations happen during normal reactive updates, not during a
+	// project-page return. Ignore unrelated records until a return is pending.
+	if (
+		!leftFor &&
+		!records.some(
+			(record) =>
+				touchesProject(record.target) ||
+				[...record.addedNodes, ...record.removedNodes].some(touchesProject)
+		)
+	)
+		return;
+
 	const now = shownProject();
 	if (now !== shown) {
 		if (shown && !now)

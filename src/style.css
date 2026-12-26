@@ -503,7 +503,7 @@ html[data-backdrop="sky"] .page-bg-photo::after {
 
 /* (Said again, and harder. The build's postcss-merge-rules pulls the
    "width: 100%" that's put in ahead of that calc() for old browsers out
-   into a rule this shares with .rain-canvas, which lands after this one and
+   into a rule this shares with .precipitation-canvas, which lands after this one and
    so wins: the layer came out the window's width, rail or no rail. The home
    page's panorama measures the photo against this layer to know how far it
    can pan it, took the rail's width for room to spare, and slid the sky out
@@ -512,16 +512,16 @@ html[data-backdrop="sky"] .page-bg-photo::after {
 	width: calc(100% + var(--bg-bleed-r));
 }
 
-/* Rain canvas (src/lib/weather/rain.ts), inside .page-bg-fixed. rain.ts draws in
-   window coordinates, offset by where the canvas actually starts.
-   (a canvas is a replaced element: insets alone don't stretch it) */
-.rain-canvas {
+/* Precipitation canvas (src/lib/weather/precipitation.ts), inside
+   .page-bg-fixed. It draws in window coordinates, offset by where the canvas
+   actually starts (a canvas is a replaced element: insets alone don't stretch it). */
+.precipitation-canvas {
 	position: absolute;
 	top: 0;
 	left: 0;
 	width: calc(100% + var(--bg-bleed-r));
 	height: calc(100% + var(--bg-bleed-y));
-	/* read back by rain.ts as a resolved rgb() for the canvas: white with
+	/* read back by precipitation.ts as a resolved rgb() for the canvas: white with
 	   a little of the accent in it */
 	color: var(--rain);
 	color: color-mix(in srgb, var(--accent) 22%, #fff);

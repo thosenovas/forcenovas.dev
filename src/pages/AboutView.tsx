@@ -239,7 +239,7 @@ export function AboutView(this: FC) {
 	// How well the weather's drawn: as well as the graphics card was judged
 	// good for (auto), or a tier picked here. A slider of four stops.
 	const GPU_STOPS: (Quality | null)[] = [null, "low", "medium", "high"];
-	// what each does (LEVELS in sky.ts, PLENTY in rain.ts) and who it's for
+	// what each does (LEVELS in sky.ts, PLENTY in precipitation.ts) and who it's for
 	// (the benchmark frame rates are gpu.ts's cut-offs)
 	const GPU_NOTES: Record<Quality, string> = {
 		low:

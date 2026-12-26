@@ -1,6 +1,6 @@
 import { hydrate } from "dreamland/ssr/client";
 import renderApp from "./App";
-import { startRain } from "./lib/weather/rain";
+import { startPrecipitation } from "./lib/weather/precipitation";
 import { startSky } from "./lib/weather/sky";
 import { startWeather } from "./lib/weather/index";
 import { startPageBg } from "./lib/pageBg";
@@ -43,6 +43,6 @@ startPageBg();
 // (the weather first: the sky and the rain both go by it)
 startWeather();
 startSky();
-startRain();
+startPrecipitation();
 startProjectTiles();
 metroReady();

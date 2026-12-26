@@ -156,7 +156,7 @@ export function startPageBg() {
 		true
 	);
 
-	// before rain.ts's resize handler (registered later), so it sizes its
+	// before precipitation.ts's resize handler (registered later), so it sizes its
 	// canvas with the new bleed
 	measureRail();
 	measure();

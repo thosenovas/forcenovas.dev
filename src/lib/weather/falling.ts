@@ -1,4 +1,4 @@
-// What the things that fall (src/lib/weather/rain.ts, and the snow and ice it
+// What the things that fall (src/lib/weather/precipitation.ts, and the snow and ice it
 // brings in) are told about where they're falling.
 
 /** A panel on the page that things land on: a tile, mostly. */

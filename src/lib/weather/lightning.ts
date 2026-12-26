@@ -15,7 +15,7 @@
 // forks (which only carry the first) are already gone. While it lasts the
 // sky around where it left the cloud glows, the photo behind the page
 // shows through its dark scrim as if lit, and the rain catches the light
-// (src/lib/weather/rain.ts brightens by level()). About a third of the flashes are
+// (src/lib/weather/precipitation.ts brightens by level()). About a third of the flashes are
 // sheet lightning: all of that, with the bolt itself somewhere out of view.
 //
 // The bolt's glow is real blur rather than fat lines: the channel is drawn
@@ -23,8 +23,9 @@
 // and those are laid back over it, each stretched to full size (which
 // blurs it, the smaller the wider), tinted bluer the further out.
 //
-// It draws into the rain's canvas (rain.ts calls draw() each frame, before
-// the rain, so the rain falls in front) and so stops when the rain does:
+// It draws into the precipitation canvas (precipitation.ts calls draw() each
+// frame, before the rain, so the rain falls in front) and so stops when the
+// precipitation animation does:
 // with prefers-reduced-motion there's no lightning at all. A strike is
 // never more than three flashes, and strikes are seconds apart, which
 // keeps it inside the three-flashes-a-second limit for flashing content.

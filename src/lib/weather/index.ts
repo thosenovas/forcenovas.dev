@@ -4,8 +4,8 @@
 // Everything that draws the background reads one thing from here, the
 // Scene: how much rain, snow or ice is coming down and at what slant, how
 // much of the sky is cloud, how thick the fog is, where the sun and the
-// moon are and how light it is. src/lib/weather/rain.ts draws what falls (with
-// snow.ts and ice.ts), src/lib/weather/sky.ts the sky behind it.
+// moon are and how light it is. src/lib/weather/precipitation.ts draws what
+// falls (with snow.ts and ice.ts), src/lib/weather/sky.ts the sky behind it.
 //
 // The sun and moon are where they really are over Minsk: their
 // positions are worked out from the time (the usual low-precision

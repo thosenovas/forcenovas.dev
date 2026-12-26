@@ -1,6 +1,6 @@
 // How much the graphics card can take, so the sky (sky.ts) can be drawn
 // as well as it'll stand and no better, and there's no more rain, snow or
-// ice in the air (rain.ts) than the machine can keep moving.
+// ice in the air (precipitation.ts) than the machine can keep moving.
 //
 // The judging is detect-gpu's (https://github.com/pmndrs/detect-gpu): it
 // reads the card's name off WebGL and looks it up in a table of benchmark

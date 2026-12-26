@@ -1,4 +1,4 @@
-// Snow, in the rain's canvas (src/lib/weather/rain.ts runs it).
+// Snow, in the precipitation canvas (src/lib/weather/precipitation.ts runs it).
 //
 // A flake weighs next to nothing, so it doesn't fall so much as get
 // carried: down at a walking pace, sideways with whatever the wind's
