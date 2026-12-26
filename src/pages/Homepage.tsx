@@ -230,6 +230,22 @@ function Homepage(this: FC) {
 				.replaceChildren(weatherGlyph(glyph) as Node);
 			weatherTile.querySelector(".tile-count")!.textContent =
 				temperature == null ? "" : `${Math.round(temperature)}°`;
+			let cache = weatherTile.querySelector<HTMLElement>(".weather-cache");
+			if (observation?.cached && !cache) {
+				cache = document.createElement("span");
+				cache.className = "weather-cache cache-indicator";
+				cache.title = "Saved data; refreshing live";
+				cache.setAttribute("aria-label", "Saved data; refreshing live");
+				cache.setAttribute("role", "status");
+				const icon = document.createElement("span");
+				icon.className = "material-symbols";
+				icon.setAttribute("aria-hidden", "true");
+				icon.textContent = "cached";
+				cache.append(icon, " cached");
+				weatherTile.append(cache);
+			} else if (!observation?.cached) {
+				cache?.remove();
+			}
 			const label = weatherTile.querySelector<HTMLElement>(".tile-label");
 			if (label) label.textContent = observedCondition || "minsk";
 			const condition = weatherTile.querySelector<HTMLElement>(".live-weather-condition");

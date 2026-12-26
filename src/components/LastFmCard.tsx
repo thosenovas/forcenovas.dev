@@ -7,6 +7,7 @@ import {
 	LastfmTrackInfo,
 	LastfmProfile,
 	LastfmTrack,
+	LastfmResponse,
 } from "../lib/siteapi";
 import { ago, compactNumber } from "../lib/format";
 import {
@@ -48,6 +49,54 @@ const REFRESH_MS = 30_000;
 const REFRESH_JUMP_MS = 350;
 const HISTORY_SIZE = 3; // the first page: what fits the card
 const HISTORY_PAGE = 10; // each page after that, while scrolling
+const LASTFM_CACHE_KEY = "lastfm-live";
+
+// localStorage is user-editable; reject malformed entries before rendering them.
+function isValidLastfmCache(data: unknown): data is LastfmResponse {
+	if (!data || typeof data !== "object") return false;
+	const response = data as Partial<LastfmResponse>;
+	return (
+		typeof response.user === "string" &&
+		(response.profile == null || typeof response.profile === "object") &&
+		(response.track == null ||
+			(typeof response.track === "object" &&
+				typeof response.track.name === "string" &&
+				typeof response.track.artist === "string"))
+	);
+}
+
+// Keep the last answer across visits, regardless of its age. A successful
+// request replaces it; a failed request leaves it available for the next visit.
+function readLastfmCache(): LastfmResponse | null {
+	try {
+		const saved = JSON.parse(localStorage.getItem(LASTFM_CACHE_KEY) ?? "null") as {
+			at?: number;
+			data?: unknown;
+		} | null;
+		if (
+			!saved ||
+			!Number.isFinite(saved.at) ||
+			Date.now() < saved.at! ||
+			!isValidLastfmCache(saved.data)
+		) {
+			return null;
+		}
+		return saved.data;
+	} catch {
+		return null;
+	}
+}
+
+function writeLastfmCache(response: LastfmResponse) {
+	try {
+		localStorage.setItem(
+			LASTFM_CACHE_KEY,
+			JSON.stringify({ at: Date.now(), data: response })
+		);
+	} catch {
+		// The live response is still usable when browser storage is unavailable.
+	}
+}
 const PROFILE_URL = "https://www.last.fm/user/forcenovas";
 const DRIVER_URL = "https://driver.dev";
 // TODO: false once the layout's settled: then the credit shows only while
@@ -395,6 +444,7 @@ function LastFmCard(this: FC) {
 		history: HistoryView;
 		live: LastfmTrack | null; // the latest track, atop the history
 		viaDriver: boolean; // the card's or the history's data came through Driver
+		showingCachedResponse: boolean;
 	}> = createState({
 		view: { kind: "loading" } as View,
 		refreshing: false,
@@ -402,6 +452,7 @@ function LastFmCard(this: FC) {
 		history: { kind: "idle" } as HistoryView,
 		live: null as LastfmTrack | null,
 		viaDriver: false,
+		showingCachedResponse: false,
 	});
 	// (each kept apart: a fresh main answer shouldn't clear the history's)
 	let liveViaDriver = false;
@@ -466,6 +517,8 @@ function LastFmCard(this: FC) {
 				? { kind: "loaded", track: data.track, profile: data.profile }
 				: { kind: "empty" };
 			state.live = data.track;
+			state.showingCachedResponse = false;
+			writeLastfmCache(data);
 			if (!browsedAt) showView(liveView);
 			// a new scrobble moves the cursor on; follow it if the history's
 			// in use
@@ -474,6 +527,8 @@ function LastFmCard(this: FC) {
 		} catch (e: unknown) {
 			if (cancelled || controller !== request) return;
 			if (e instanceof DOMException && e.name === "AbortError") return;
+			// Keep the restored answer visible if this background refresh fails.
+			if (state.showingCachedResponse) return;
 			liveView = {
 				kind: "error",
 				message: e instanceof Error ? e.message : "unknown_error",
@@ -2437,6 +2492,26 @@ function LastFmCard(this: FC) {
 		if (import.meta.env.SSR) return;
 		cancelled = false;
 
+		// Restore the last valid answer immediately. The live request below
+		// replaces it; until then the badge makes its cached status explicit.
+		const cachedResponse = readLastfmCache();
+		if (cachedResponse) {
+			liveViaDriver = cachedResponse.source === "driver";
+			historyBefore = cachedResponse.historyBefore ?? null;
+			shownPlayedAt = cachedResponse.track?.playedAt ?? null;
+			liveView = cachedResponse.track
+				? {
+						kind: "loaded",
+						track: cachedResponse.track,
+						profile: cachedResponse.profile,
+				  }
+				: { kind: "empty" };
+			state.live = cachedResponse.track;
+			state.showingCachedResponse = true;
+			state.view = liveView;
+			syncCredit();
+		}
+
 		// Tag the card so the fade-in rules apply. We do this imperatively
 		// instead of in the JSX because dreamland's SSR hydration strips
 		// any static or reactive class binding on this element. Removing
@@ -2543,6 +2618,19 @@ function LastFmCard(this: FC) {
 					<LastFmIcon />
 				</span>
 				<span class="livecard-platform">last.fm</span>
+				{use(state.showingCachedResponse).map((showingCachedResponse) =>
+					showingCachedResponse ? (
+						<span
+							class="cache-indicator"
+							title="Saved data; refreshing live"
+							role="status"
+							aria-label="Saved data; refreshing live"
+						>
+							<span class="material-symbols" aria-hidden="true">cached</span>
+							cached
+						</span>
+					) : null
+				)}
 				{use(state.view).map((v) =>
 					v.kind === "loaded" ? (
 						<>

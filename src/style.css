@@ -3838,6 +3838,35 @@ cap subt:not(:has(.material-symbols)) {
 	font-weight: 600;
 }
 
+.cache-indicator {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.18rem;
+	padding: 0.12rem 0.38rem;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	color: var(--supertext);
+	font-size: 0.62rem;
+	font-weight: 650;
+	letter-spacing: 0.035em;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.cache-indicator .material-symbols {
+	font-size: 0.8rem;
+}
+
+.weather-cache {
+	position: absolute;
+	z-index: 2;
+	top: 0.7rem;
+	right: 0.75rem;
+	color: rgba(var(--on-accent), 0.9);
+	background: rgba(0, 0, 0, 0.16);
+	backdrop-filter: blur(0.5rem);
+}
+
 /* the header's buttons are app bar buttons: rings */
 .livecard-topbtn,
 .livecard-topbtn:visited {

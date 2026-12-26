@@ -48,7 +48,6 @@ const LON = 27.559;
 const REFRESH_MS = 10 * 60_000; // siteapi caches it for as long
 const CLOCK_MS = 60_000; // the sun moves
 const STORE = "weather"; // the last answer, for the next page load
-const STORE_FRESH_MS = 45 * 60_000;
 const FORCE_STORE = "weather-force"; // weather picked on the about page
 const RAIN_STORE = "rain-backdrop"; // "photo" to have the photo behind rain
 
@@ -766,6 +765,7 @@ declare global {
 }
 
 let latest: Report = DEFAULT;
+let latestCached = false;
 // everything Environment Canada said, for the weather page (/weather)
 let answer: WeatherResponse | null = null;
 
@@ -858,8 +858,13 @@ export function scene(): Scene {
 function remembered(): Report | null {
 	try {
 		const kept = JSON.parse(localStorage.getItem(STORE) ?? "null");
-		if (kept && Date.now() - kept.at < STORE_FRESH_MS) {
+		if (
+			kept?.report?.live === true &&
+			Number.isFinite(kept.at) &&
+			kept.at <= Date.now()
+		) {
 			answer = (kept.data as WeatherResponse | undefined) ?? null;
+			latestCached = true;
 			return kept.report as Report;
 		}
 	} catch {
@@ -934,6 +939,7 @@ export const reported = () =>
 				condition: latest.condition,
 				temperature: latest.temperature,
 				attribution: latest.attribution,
+				cached: latestCached,
 			}
 		: null;
 
@@ -984,6 +990,7 @@ export function startWeather() {
 		try {
 			answer = await getWeather();
 			latest = fromResponse(answer);
+			latestCached = false;
 			try {
 				localStorage.setItem(
 					STORE,
