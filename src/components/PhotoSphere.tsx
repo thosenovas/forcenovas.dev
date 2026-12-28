@@ -1,6 +1,5 @@
 import type { Viewer, ViewerConfig } from "@photo-sphere-viewer/core";
 import type { AutorotatePluginConfig } from "@photo-sphere-viewer/autorotate-plugin";
-import "@photo-sphere-viewer/core/index.css";
 import { FC, css } from "dreamland/core";
 import { getWebpPath } from "../lib/images";
 
@@ -32,6 +31,7 @@ export function PhotoSphere(this: FC<PhotoSphereProps>) {
 				const [{ Viewer }, { AutorotatePlugin }] = await Promise.all([
 					import("@photo-sphere-viewer/core"),
 					import("@photo-sphere-viewer/autorotate-plugin"),
+					import("@photo-sphere-viewer/core/index.css"),
 				]);
 
 				viewer = new Viewer({
