@@ -240,8 +240,28 @@ function LastFmCard(this: FC) {
 		} catch (e: unknown) {
 			if (cancelled || controller !== request) return;
 			if (e instanceof DOMException && e.name === "AbortError") return;
-			// Keep the restored answer visible if this background refresh fails.
-			if (state.showingCachedResponse) return;
+			// A cache may have become available since mount (for example after
+			// another card instance completed a successful request). Keep the
+			// last known answer visible rather than replacing it with a fetch error.
+			const cachedResponse = readLastfmCache();
+			if (cachedResponse) {
+				liveViaDriver = cachedResponse.source === "driver";
+				historyBefore = cachedResponse.historyBefore ?? null;
+				shownPlayedAt = cachedResponse.track?.playedAt ?? null;
+				liveView = cachedResponse.track
+					? {
+							kind: "loaded",
+							track: cachedResponse.track,
+							profile: cachedResponse.profile,
+					  }
+					: { kind: "empty" };
+				state.live = cachedResponse.track;
+				state.showingCachedResponse = true;
+				syncCredit();
+				if (!browsedAt) showView(liveView);
+				syncBrowse();
+				return;
+			}
 			liveView = {
 				kind: "error",
 				message: e instanceof Error ? e.message : "unknown_error",
