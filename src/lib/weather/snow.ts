@@ -308,7 +308,7 @@ export function createSnow() {
 							const i = at + k;
 							if (i < 0 || i >= d.heights.length) continue;
 							const room = Math.max(0, 1 - d.heights[i] / deep);
-							d.heights[i] += f.r * Math.exp(-(k * k) / 3.2) * room;
+							d.heights[i] += f.r * 2 * Math.exp(-(k * k) / 3.2) * room;
 						}
 						break;
 					}
