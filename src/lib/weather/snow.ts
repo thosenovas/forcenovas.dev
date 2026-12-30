@@ -40,6 +40,10 @@ const THAW_AFTER = 2.6; // px/s it sinks once it's stopped: gone in a couple of 
 const CLEAR_S = 1.1; // how long what's still in the air takes to fade, then
 const THAW_WET = 1.1;
 const VARIANTS = 6;
+const SETTLE_KERNEL = Array.from({ length: 7 }, (_, i) => {
+	const k = i - 3;
+	return Math.exp(-(k * k) / 3.2);
+});
 
 // A grain in the distance, a single crystal in focus, or a clump
 // of smaller crystals. The very nearest ones fall out of focus.
@@ -265,6 +269,9 @@ export function createSnow() {
 
 			const speedUp = wet ? 2.7 : 1;
 			const carried = air.wind * WIND_PX * (wet ? 0.55 : 1);
+			const wrapAt = air.x + air.w * 1.3;
+			const wrapTo = air.x - air.w * 0.3;
+			const wrapWidth = air.w * 1.55;
 			// (still air has slow, slight eddies; a wind has strong ones)
 			const eddy = EDDY * (0.55 + Math.min(1.3, Math.abs(air.wind) / 22));
 			let kept = 0;
@@ -286,8 +293,8 @@ export function createSnow() {
 
 				let gone = f.y - f.r > bottom;
 				// blown out one side: back in on the other
-				if (f.x < air.x - air.w * 0.3) f.x += air.w * 1.55;
-				else if (f.x > air.x + air.w * 1.3) f.x -= air.w * 1.55;
+				if (f.x < wrapTo) f.x += wrapWidth;
+				else if (f.x > wrapAt) f.x -= wrapWidth;
 
 				// the ones at the page's own depth come down on it
 				if (!gone && f.z > 0.3 && f.z < 0.9) {
@@ -304,11 +311,11 @@ export function createSnow() {
 						const at = Math.floor((f.x - s.left) / COLUMN);
 						// a flake's worth, spread over its neighbours; less the
 						// nearer the drift is to as deep as it gets
-						for (let k = -3; k <= 3; k++) {
-							const i = at + k;
+						for (let j = 0; j < SETTLE_KERNEL.length; j++) {
+							const i = at + j - 3;
 							if (i < 0 || i >= d.heights.length) continue;
 							const room = Math.max(0, 1 - d.heights[i] / deep);
-							d.heights[i] += f.r * 2 * Math.exp(-(k * k) / 3.2) * room;
+						d.heights[i] += f.r * 2 * SETTLE_KERNEL[j] * room;
 						}
 						break;
 					}

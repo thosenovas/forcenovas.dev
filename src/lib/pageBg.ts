@@ -162,15 +162,7 @@ export function startPageBg() {
 	measureRail();
 	measure();
 	// content loading in, route changes, fonts: anything that resizes body
-	const pageContent = document.querySelector("#app") ?? document.body;
-	new ResizeObserver(measure).observe(pageContent);
-	new MutationObserver(() => {
-		measure();
-		requestAnimationFrame(() => {
-			measure();
-			requestAnimationFrame(measure);
-		});
-	}).observe(pageContent, { childList: true, subtree: true });
+	new ResizeObserver(measure).observe(document.body);
 	window.addEventListener("resize", () => {
 		measureRail();
 		measure();
