@@ -16,9 +16,10 @@ export function startPageBg() {
 	let scrollMax = 0;
 	const measure = () => {
 		const next = Math.max(0, root.scrollHeight - window.innerHeight);
-		if (next === scrollMax) return;
-		scrollMax = next;
-		root.style.setProperty("--scroll-max", `${next}px`);
+		if (next !== scrollMax) {
+			scrollMax = next;
+			root.style.setProperty("--scroll-max", `${next}px`);
+		}
 		if (!scrollDriven) place();
 	};
 
@@ -161,7 +162,15 @@ export function startPageBg() {
 	measureRail();
 	measure();
 	// content loading in, route changes, fonts: anything that resizes body
-	new ResizeObserver(measure).observe(document.body);
+	const pageContent = document.querySelector("#app") ?? document.body;
+	new ResizeObserver(measure).observe(pageContent);
+	new MutationObserver(() => {
+		measure();
+		requestAnimationFrame(() => {
+			measure();
+			requestAnimationFrame(measure);
+		});
+	}).observe(pageContent, { childList: true, subtree: true });
 	window.addEventListener("resize", () => {
 		measureRail();
 		measure();
