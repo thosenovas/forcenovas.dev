@@ -248,6 +248,18 @@ export function startPrecipitation() {
 		splashes.push(p);
 	};
 
+	// Several surfaces can share ancestors, and a flipper is checked again
+	// below. Cache animation lists for this update so each element is queried
+	// at most once per frame.
+	let animationCache = new WeakMap<Element, Animation[]>();
+	const animationsOf = (el: Element) => {
+		let animations = animationCache.get(el);
+		if (!animations) {
+			animations = el.getAnimations();
+			animationCache.set(el, animations);
+		}
+		return animations;
+	};
 	const hasTransformAnimation = (el: Element) => {
 		for (
 			let current: Element | null = el;
@@ -255,7 +267,7 @@ export function startPrecipitation() {
 			current = current.parentElement
 		) {
 			if (
-				current.getAnimations().some((animation) => {
+				animationsOf(current).some((animation) => {
 					if (animation.playState !== "running") return false;
 					const effect = animation.effect;
 					if (!(effect instanceof KeyframeEffect)) return true;
@@ -276,6 +288,7 @@ export function startPrecipitation() {
 	};
 
 	const updateSurfaces = () => {
+		animationCache = new WeakMap();
 		if (surfacesDirty) {
 			surfacesDirty = false;
 			// (the panorama comes and goes with the home page, too)
@@ -349,14 +362,14 @@ export function startPrecipitation() {
 				const back = s.el.classList.contains("is-flipped");
 				if (
 					!s.turning &&
-					(back !== s.back || (first && s.flipper.getAnimations().length))
+					(back !== s.back || (first && animationsOf(s.flipper).length))
 				) {
 					snow.shed(s, scatter);
 					ice.shed(s, scatter);
 					s.turning = true;
 				}
 				s.back = back;
-				if (s.turning && !s.flipper.getAnimations().length) {
+				if (s.turning && !animationsOf(s.flipper).length) {
 					s.turning = false;
 					s.prevTop = s.top;
 					s.prevLeft = s.left;
