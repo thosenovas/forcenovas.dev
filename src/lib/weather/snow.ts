@@ -132,6 +132,8 @@ interface Drift {
 
 export function createSnow() {
 	let amount = 0;
+	let canAccumulate = false;
+	window.setTimeout(() => (canAccumulate = true), 400);
 	// (how much is falling right now: it follows `amount` over a second or
 	// two, so snow comes on by degrees)
 	let falling = 0;
@@ -182,8 +184,8 @@ export function createSnow() {
 		return f;
 	};
 
-	// a drift for a surface, with some snow on it already if it's snowing
-	const driftOf = (s: Surface, deep: number) => {
+	// a drift for a surface; flakes build it up as they land
+	const driftOf = (s: Surface) => {
 		const width = s.right - s.left;
 		let d = drifts.get(s.el);
 		if (d && Math.abs(d.width - width) < 1) return d;
@@ -202,19 +204,6 @@ export function createSnow() {
 			d.width = width;
 			d.heights = heights;
 			return d;
-		}
-		if (amount > 0 && !wet) {
-			const base = 0.45 + 0.3 * Math.random();
-			const a = Math.random() * 6.283;
-			const b = Math.random() * 6.283;
-			for (let i = 0; i < n; i++) {
-				const t = i / n;
-				heights[i] =
-					deep *
-					Math.min(1, amount) *
-					base *
-					(0.8 + 0.2 * Math.sin(a + t * 9) + 0.12 * Math.sin(b + t * 23));
-			}
 		}
 		d = { heights, width };
 		drifts.set(s.el, d);
@@ -310,7 +299,8 @@ export function createSnow() {
 						if (Math.random() > SETTLE) continue;
 						gone = true;
 						if (s.nested) break;
-						const d = driftOf(s, deep);
+						if (!canAccumulate) break;
+						const d = driftOf(s);
 						const at = Math.floor((f.x - s.left) / COLUMN);
 						// a flake's worth, spread over its neighbours; less the
 						// nearer the drift is to as deep as it gets
@@ -318,7 +308,7 @@ export function createSnow() {
 							const i = at + k;
 							if (i < 0 || i >= d.heights.length) continue;
 							const room = Math.max(0, 1 - d.heights[i] / deep);
-							d.heights[i] += f.r * 0.5 * Math.exp(-(k * k) / 3.2) * room;
+							d.heights[i] += f.r * Math.exp(-(k * k) / 3.2) * room;
 						}
 						break;
 					}
@@ -339,7 +329,7 @@ export function createSnow() {
 			lying = false;
 			for (const s of air.surfaces) {
 				if (s.nested) continue;
-				const d = amount > 0 ? driftOf(s, deep) : drifts.get(s.el);
+				const d = amount > 0 ? driftOf(s) : drifts.get(s.el);
 				if (!d) continue;
 				const h = d.heights;
 				let last = h[0];
