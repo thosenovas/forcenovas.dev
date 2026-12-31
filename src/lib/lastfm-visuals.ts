@@ -1,3 +1,5 @@
+import { type Oklab, oklabToCss, rgbToOklab } from "./oklab";
+
 // Waveform geometry and album-art colours used by the Last.fm card.
 // Kept separate from the component so UI code does not contain image maths.
 
@@ -84,41 +86,7 @@ export function computePeaks(buf: AudioBuffer, n: number): number[] {
 // dominant one), laid out left to right in the order they sit in the art,
 // and pushed bright and vivid so they glow against the dark card.
 
-type Lab = [number, number, number];
-
-const srgbToLinear = (c: number) =>
-	c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-const linearToSrgb = (c: number) =>
-	c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
-
-// OKLab: perceptually even, so clustering, distances and the gradient
-// in between colours all behave the way they look
-function toOklab(r: number, g: number, b: number): Lab {
-	const R = srgbToLinear(r / 255);
-	const G = srgbToLinear(g / 255);
-	const B = srgbToLinear(b / 255);
-	const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
-	const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
-	const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
-	return [
-		0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-		1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-		0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-	];
-}
-
-function oklabToRgb([L, a, b]: Lab): string {
-	const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-	const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-	const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-	const ch = (v: number) =>
-		Math.round(Math.min(1, Math.max(0, linearToSrgb(v))) * 255);
-	return `rgb(${ch(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)}, ${ch(
-		-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
-	)}, ${ch(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)})`;
-}
-
-const labDist = (p: Lab, q: Lab) =>
+const labDist = (p: Oklab, q: Oklab) =>
 	Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 
 export const PALETTE_SIZE = 32; // px, the art is sampled at this size
@@ -130,19 +98,19 @@ const GREY_CHROMA = 0.035; // OKLab chroma below this reads as grey
 // k-means over the pixels, then keep the clusters that are big and/or
 // vivid, skipping near-duplicates. Returns the colours ordered by where
 // they sit in the art, left to right.
-export function extractPalette(px: Uint8ClampedArray, size: number): Lab[] {
-	const pts: Lab[] = [];
+export function extractPalette(px: Uint8ClampedArray, size: number): Oklab[] {
+	const pts: Oklab[] = [];
 	const xs: number[] = [];
 	for (let i = 0; i < px.length; i += 4) {
 		if (px[i + 3] < 128) continue;
-		pts.push(toOklab(px[i], px[i + 1], px[i + 2]));
+		pts.push(rgbToOklab(px[i], px[i + 1], px[i + 2]));
 		xs.push(((i / 4) % size) / (size - 1));
 	}
 	if (!pts.length) return [];
 
 	// farthest-point seeding: deterministic, and finds small accent colours
 	// that random seeding tends to miss
-	const centres: Lab[] = [pts[0]];
+	const centres: Oklab[] = [pts[0]];
 	while (centres.length < PALETTE_K) {
 		let best = 0;
 		let bestD = -1;
@@ -211,7 +179,7 @@ export function extractPalette(px: Uint8ClampedArray, size: number): Lab[] {
 // Brighten and saturate a palette colour so it reads on the dark card,
 // keeping its hue. Greys stay grey (a monochrome cover gets a monochrome
 // waveform).
-function glow([L, a, b]: Lab): Lab {
+function glow([L, a, b]: Oklab): Oklab {
 	const chroma = Math.hypot(a, b);
 	const boost = chroma < 0.02 ? 1 : Math.min(1.35, 0.17 / chroma);
 	return [Math.min(0.9, Math.max(0.72, L * 0.6 + 0.4)), a * boost, b * boost];
@@ -219,7 +187,7 @@ function glow([L, a, b]: Lab): Lab {
 
 // One colour per bar, interpolating between the palette's stops (evenly
 // spread) in OKLab.
-export function paletteGradient(palette: Lab[], n: number): string[] {
+export function paletteGradient(palette: Oklab[], n: number): string[] {
 	const stops = palette.map(glow);
 	// a single colour still gets some movement: a lighter and a deeper end
 	if (stops.length === 1) {
@@ -239,7 +207,7 @@ export function paletteGradient(palette: Lab[], n: number): string[] {
 		const p = stops[k];
 		const q = stops[k + 1];
 		out.push(
-			oklabToRgb([
+			oklabToCss([
 				p[0] + (q[0] - p[0]) * f,
 				p[1] + (q[1] - p[1]) * f,
 				p[2] + (q[2] - p[2]) * f,
@@ -252,7 +220,7 @@ export function paletteGradient(palette: Lab[], n: number): string[] {
 // The cover's colour for the tile itself: the palette's hue and chroma,
 // with the lightness pinned to a range dark enough for the card's white ink
 // to keep its contrast whatever the artwork is.
-export function tileTint(palette: Lab[]): string | null {
+export function tileTint(palette: Oklab[]): string | null {
 	if (!palette.length) return null;
 	let L = 0;
 	let a = 0;
@@ -273,12 +241,12 @@ export function tileTint(palette: Lab[]): string | null {
 	// keep the hue, lift the chroma enough for the mix to show, and pin the
 	// lightness to a tile-sized range
 	const boost = chroma < 0.02 ? 1 : Math.min(2.4, 0.14 / chroma);
-	const tint: Lab = [
+	const tint: Oklab = [
 		Math.min(0.48, Math.max(0.28, L * 0.4 + 0.16)),
 		a * boost,
 		b * boost,
 	];
-	return oklabToRgb(tint);
+	return oklabToCss(tint);
 }
 
 // The art comes through wsrv.nl (CORS-enabled), which can hand over a tiny
