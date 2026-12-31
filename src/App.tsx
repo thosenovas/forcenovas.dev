@@ -15,7 +15,7 @@ import PhotoSphereTool from "./pages/PhotoSphereTool";
 import { getBlogMetadata, type BlogModule } from "./lib/blog";
 
 type AppProps = {
-	initial?: [path: string, origin: string];
+	location?: [path: string, origin: string];
 };
 
 function App(this: FC<AppProps>) {
@@ -32,7 +32,7 @@ function App(this: FC<AppProps>) {
 
 	return (
 		<app id="app">
-			<Router initial={this.initial}>
+			<Router location={this.location}>
 				<Route path="tools/photosphere" show={() => <PhotoSphereTool />} />
 				<Route
 					layout={Layout}
@@ -68,5 +68,5 @@ export default function renderApp(
 	path?: string,
 	origin = "http://127.0.0.1:5173"
 ) {
-	return <App initial={path ? [path, origin] : undefined} />;
+	return <App location={path ? [path, origin] : undefined} />;
 }

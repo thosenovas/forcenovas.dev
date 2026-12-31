@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import { devSsr } from "dreamland/vite";
+import { ssr } from "dreamland/vite";
 import { compile } from "@mdx-js/mdx";
 
 import rehypeStarryNight from "rehype-starry-night";
@@ -77,7 +77,7 @@ export default defineConfig({
 		literalsHtmlCssMinifier({
 			include: ["src/**/*.tsx"],
 		}),
-		devSsr({
+		ssr({
 			entry: "/src/main-server.ts",
 		}),
 		{

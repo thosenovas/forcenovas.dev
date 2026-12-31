@@ -32,7 +32,7 @@ startMetro({
 // the home weather tile reads the real report via reported() instead — see
 // tellWeather in src/pages/Homepage.tsx)
 force("blizzard", null);
-hydrate(
+const hydrated = hydrate(
 	renderApp,
 	document.querySelector("#app")!,
 	document.head,
@@ -45,4 +45,6 @@ startWeather();
 startSky();
 startPrecipitation();
 startProjectTiles();
-metroReady();
+// (dreamland defers component mounts until hydration finishes; metro's
+// entrance waits for the router's mount, so start it once hydration is done)
+hydrated.then(() => metroReady());
