@@ -31,7 +31,8 @@ startMetro({
 // (snow is forced on the background only, whatever the real weather is;
 // the home weather tile reads the real report via reported() instead — see
 // tellWeather in src/pages/Homepage.tsx)
-force("blizzard", null);
+// force(blizzard, null);
+
 const hydrated = hydrate(
 	renderApp,
 	document.querySelector("#app")!,
