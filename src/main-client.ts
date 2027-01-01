@@ -8,7 +8,7 @@ import { startAccent } from "./lib/accent";
 import { metroReady, startMetro } from "metro-dreamland";
 import { startProjectTiles } from "./lib/projectTiles";
 import { setAccent } from "./lib/accent";
-import { force } from "./lib/weather/index";
+// import { force } from "./lib/weather/index"; // uncomment ts and 34th line to get a forced weather
 startAccent();
 // before hydrating: its popstate listener has to be ahead of the router's
 setAccent("crimson");
